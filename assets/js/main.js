@@ -653,20 +653,22 @@
               escapeHtml(c.name) +
               '" loading="lazy" /></div>' +
               '<div style="min-width:0;flex:1;">' +
-              '<div style="font-family:var(--font-display);font-size:0.86rem;font-weight:700;color:#092f26;line-height:1.25;">' +
+              '<div class="bk-svc-title">' +
               escapeHtml(c.name) +
               "</div>" +
-              '<div style="font-size:12px;color:#465b54;margin-top:2px;">' +
+              '<div class="bk-svc-sub">' +
               escapeHtml(c.sub) +
               "</div>" +
               (c.couple
-                ? '<span style="display:inline-block;margin-top:4px;font-size:10px;font-weight:700;color:#006b4b;background:#eef8f4;padding:1px 6px;border-radius:999px;border:1px solid rgba(7,158,105,0.28);">Male &amp; Female</span>'
+                ? '<span style="display:inline-block;margin-top:4px;font-size:10px;font-weight:700;color:#7a5b0c;background:#fff7e0;padding:1px 7px;border-radius:999px;border:1px solid rgba(213,173,63,0.45);">Male &amp; Female</span>'
                 : "") +
-              "</div></button>"
+              '</div><span class="bk-svc-check" aria-hidden="true">' +
+              (sel ? "✓" : "") +
+              "</span></button>"
             );
           }).join("") +
           "</div>" +
-          '<div class="grid-2 mt-4">' +
+          '<div class="grid-2 mt-4" style="padding:1rem 1.15rem;border-radius:14px;background:#faf8f1;border:1px solid rgba(213,173,63,0.38);">' +
           '<div><label class="field-label" for="bk-cat">Or Select from All 19 Services *</label><select id="bk-cat" data-f="category" class="field-input"><option value="">— Select a consultation service —</option>' +
           CATEGORIES.map(function (c) {
             return (
@@ -965,5 +967,37 @@
       }
       window.open(href, "_blank", "noopener,noreferrer");
     });
+  }
+
+  /* 10. Global Back Button on All Inner Pages */
+  const path = window.location.pathname;
+  if (path !== "/" && path !== "/index.html") {
+    const host =
+      document.querySelector(".page-hero .container") ||
+      document.getElementById("main-content");
+    if (host && !document.querySelector(".back-nav-btn")) {
+      const wrap = document.createElement("div");
+      wrap.className = "back-nav-wrap";
+      wrap.innerHTML =
+        '<button type="button" class="back-nav-btn" aria-label="Go back to previous page">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>' +
+        "<span>Back</span></button>";
+      const bc = host.querySelector("nav[aria-label='Breadcrumb']");
+      if (bc && bc.parentNode) {
+        bc.parentNode.insertBefore(wrap, bc);
+      } else {
+        host.insertBefore(wrap, host.firstChild);
+      }
+      const backBtn = wrap.querySelector("button");
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1 && document.referrer) {
+            window.history.back();
+          } else {
+            window.location.href = "/";
+          }
+        });
+      }
+    }
   }
 })();
