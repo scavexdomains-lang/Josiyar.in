@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://josiyar.in/sitemap.xml
