@@ -1094,6 +1094,7 @@ a {
   position: relative;
   aspect-ratio: 4 / 3;
   max-height: 185px;
+  margin-inline: auto;
   overflow: hidden;
   border-radius: 13px;
   border: 1px solid #e6f0ea;
@@ -1104,6 +1105,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
   transition: transform 0.55s ease;
 }
@@ -1833,6 +1835,7 @@ details.faq-item .faq-answer {
   width: 100%;
   aspect-ratio: 16 / 10;
   max-height: 120px;
+  margin-inline: auto;
   border-radius: 11px;
   overflow: hidden;
   border: 1px solid rgba(213, 173, 63, 0.45);
@@ -1843,6 +1846,7 @@ details.faq-item .faq-answer {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
   transition: transform 0.45s ease;
 }
