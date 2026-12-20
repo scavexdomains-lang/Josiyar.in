@@ -411,7 +411,7 @@
     });
   });
 
-  /* 8. Filled User-Friendly WhatsApp Booking Experience (book.html) */
+  /* 8. Filled 3-Step WhatsApp Booking Experience (book.html) */
   const bookingHost = document.getElementById("booking-wizard-host");
   if (bookingHost) {
     const params = new URLSearchParams(window.location.search);
@@ -424,36 +424,28 @@
       { name: "Vedic Numerology", sub: "Names, Numbers & Destiny", img: "/images/editorial/vedic-numerology.jpg", couple: false },
       { name: "Prasanna Astrology", sub: "Instant Question Clarity", img: "/images/editorial/prasanna-oracle.jpg", couple: false },
       { name: "Gemology", sub: "Planetary Gemstone Guidance", img: "/images/editorial/sacred-remedies.jpg", couple: false },
-      { name: "Horoscope and Birth Chart Services", sub: "Jathakam & Dasha Reading", img: "/images/editorial/vedic-manuscripts.jpg", couple: false },
-      { name: "Wealth & Property", sub: "Financial & Asset Stability", img: "/images/editorial/business-wealth.jpg", couple: false },
-      { name: "Health Astrology", sub: "Vitality & Well-being", img: "/images/editorial/health-vitality.jpg", couple: false },
+      { name: "Psychology", sub: "Astrology & Mind Insight", img: "/images/editorial/consultation-study.jpg", couple: false },
+      { name: "Face Reading Prasannam", sub: "Facial Features & Destiny", img: "/images/editorial/vedic-manuscripts.jpg", couple: false },
+      { name: "Wealth & Property", sub: "Financial & Asset Stability", img: "/images/editorial/international-globe.jpg", couple: false },
+      { name: "Health Astrology", sub: "Vitality & Well-being", img: "/images/editorial/siddhar-herbal.jpg", couple: false },
+      { name: "Horoscope and Birth Chart Services", sub: "Jathakam & Dasha Reading", img: "/images/editorial/hero-armillary.jpg", couple: false },
+      { name: "Health and Longevity Astrology", sub: "Constitutional Balance", img: "/images/editorial/health-vitality.jpg", couple: false },
+      { name: "Education and Children Astrology", sub: "Academic & Child Milestones", img: "/images/editorial/vedic-manuscripts.jpg", couple: false },
+      { name: "Financial and Property Astrology", sub: "Real Estate & Asset Cycles", img: "/images/editorial/business-wealth.jpg", couple: false },
+      { name: "Muhurtham and Auspicious Timing", sub: "Auspicious Panchangam Dates", img: "/images/editorial/marriage-harmony.jpg", couple: false },
+      { name: "Vedic Astrology Specialised Services", sub: "Custom Confidential Readings", img: "/images/editorial/consultation-study.jpg", couple: false },
+      { name: "Dosha Analysis and Traditional Remedies", sub: "Dosha & Siddhar Remedies", img: "/images/editorial/siddhar-herbal.jpg", couple: false },
+      { name: "Horoscope and Child Birth Chart Services", sub: "Newborn Jathakam & Naming", img: "/images/editorial/vedic-manuscripts.jpg", couple: false },
+      { name: "Planetary Transit Consultation (Daily, Weekly, Monthly, Yearly and Decades)", sub: "Guru, Sani, Rahu & Venus", img: "/images/editorial/planetary-philosophy.jpg", couple: false },
     ];
 
-    const CATEGORIES = [
-      "Vedic Numerology",
-      "Prasanna Astrology",
-      "Gemology",
-      "Psychology",
-      "Face Reading Prasannam",
-      "Marriage Consultation",
-      "Career & Business",
-      "Love & Relationships",
-      "Wealth & Property",
-      "Health Astrology",
-      "Horoscope and Birth Chart Services",
-      "Health and Longevity Astrology",
-      "Education and Children Astrology",
-      "Financial and Property Astrology",
-      "Muhurtham and Auspicious Timing",
-      "Vedic Astrology Specialised Services",
-      "Dosha Analysis and Traditional Remedies",
-      "Horoscope and Child Birth Chart Services",
-      "Planetary Transit Consultation (Daily, Weekly, Monthly, Yearly and Decades)",
-      "Other Enquiry",
-    ];
+    const CATEGORIES = SERVICE_CARDS.map(function (c) {
+      return c.name;
+    }).concat(["Other Enquiry"]);
 
     const SERVICE_ALIASES = {
       "planetary transit consultation": "Planetary Transit Consultation (Daily, Weekly, Monthly, Yearly and Decades)",
+      "planetary transit consultation (daily, weekly, monthly, yearly and decads)": "Planetary Transit Consultation (Daily, Weekly, Monthly, Yearly and Decades)",
       "marriage & compatibility consultation": "Marriage Consultation",
       "marriage and compatibility consultation": "Marriage Consultation",
       "love & personal relationships": "Love & Relationships",
@@ -620,6 +612,12 @@
     function render(err, waHref) {
       const couple = isCoupleService(state.category);
       const svcImg = getServiceImage(state.category);
+      const stepLabel =
+        step === 1
+          ? "Step 01 of 03 • Select Service"
+          : step === 2
+          ? "Step 02 of 03 • Confirm Service & Method"
+          : "Step 03 of 03 • Complete Details";
 
       const topBarHtml =
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.85rem;padding:1rem 1.35rem;background:linear-gradient(135deg,#092f26 0%,#006b4b 100%);color:#ffffff;border-bottom:2px solid var(--gold);">' +
@@ -633,23 +631,21 @@
           : '<span style="width:42px;height:42px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:rgba(213,173,63,0.2);border:1px solid var(--gold);font-family:var(--font-display);font-weight:700;color:var(--gold-light);flex-shrink:0;">01</span>') +
         '<div style="min-width:0;">' +
         '<div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-light);">' +
-        (state.category ? "Step " + (step === 1 ? "01 of 02 • Selected Service" : "02 of 02 • Complete Details") : "Step 01 of 02 • Select Service") +
+        stepLabel +
         "</div>" +
         '<div style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:#ffffff;line-height:1.25;">' +
         (state.category ? escapeHtml(state.category) : "Choose Your Consultation Service") +
         "</div>" +
-        (state.category
+        (state.category && step > 1
           ? '<div style="font-size:12px;color:rgba(255,255,255,0.82);margin-top:2px;">' +
             escapeHtml(state.method) +
             (couple ? " &bull; Male &amp; Female Birth Details Required" : "") +
             "</div>"
           : "") +
         "</div></div>" +
-        (step === 2
-          ? '<button type="button" id="bk-back-svc" class="back-btn" style="background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(231,203,120,0.65);">&larr; Change Service</button>'
-          : state.category
-            ? '<button type="button" id="bk-go-step2" class="btn-primary btn-sm" style="background:var(--gold);color:#092f26;">Continue &rarr;</button>'
-            : "") +
+        (step > 1
+          ? '<button type="button" id="bk-back-svc" class="back-btn" style="background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(231,203,120,0.65);">&larr; All Services</button>'
+          : "") +
         "</div>";
 
       if (step === 1) {
@@ -692,7 +688,30 @@
               '</span><span aria-hidden="true">&rarr;</span></div></button>'
             );
           }).join("") +
-          "</div>" +
+          "</div></div>";
+
+        bookingHost.innerHTML =
+          '<div class="form-card" style="padding:0;overflow:hidden;">' + topBarHtml + pickerHtml + "</div>";
+
+        bookingHost.querySelectorAll("[data-pick-svc]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.category = btn.getAttribute("data-pick-svc");
+            step = 2;
+            render(null, null);
+            bookingHost.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+        return;
+      }
+
+      if (step === 2) {
+        const step2Html =
+          '<div style="padding:clamp(1.15rem,3vw,1.85rem);" class="space-y-4">' +
+          (err
+            ? '<div role="alert" style="padding:0.85rem 1rem;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:14px;font-weight:600;">' +
+              escapeHtml(err) +
+              "</div>"
+            : "") +
           '<div class="bk-panel space-y-4">' +
           '<div><label class="field-label" for="bk-cat">Or Choose from All 19 Specialised Services *</label>' +
           '<select id="bk-cat" data-f="category" class="field-input" style="background:#ffffff;"><option value="">— Select any consultation service —</option>' +
@@ -727,32 +746,28 @@
             );
           }).join("") +
           "</div></div></div>" +
-          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;padding-top:0.5rem;">' +
-          '<span style="font-size:13px;color:var(--ink-muted);">' +
-          (state.category ? "Selected: <strong>" + escapeHtml(state.category) + "</strong>" : "Tap any service card above to proceed") +
-          "</span>" +
-          '<button type="button" id="bk-next-step" class="btn-primary">Continue to Booking Details &rarr;</button>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;padding-top:0.25rem;">' +
+          '<button type="button" id="bk-step2-back" class="btn-secondary btn-sm">&larr; Back to Services</button>' +
+          '<button type="button" id="bk-to-step3" class="btn-primary">Continue to Details &rarr;</button>' +
           "</div></div>";
 
         bookingHost.innerHTML =
-          '<div class="form-card" style="padding:0;overflow:hidden;">' + topBarHtml + pickerHtml + "</div>";
+          '<div class="form-card" style="padding:0;overflow:hidden;">' + topBarHtml + step2Html + "</div>";
 
-        bookingHost.querySelectorAll("[data-pick-svc]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            state.category = btn.getAttribute("data-pick-svc");
-            step = 2;
-            render(null, null);
-            bookingHost.scrollIntoView({ behavior: "smooth", block: "start" });
-          });
-        });
-
-        bookingHost.querySelectorAll("[data-pick-method]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            state.method = btn.getAttribute("data-pick-method");
+        const backSvcBtn = document.getElementById("bk-back-svc");
+        if (backSvcBtn) {
+          backSvcBtn.addEventListener("click", function () {
+            step = 1;
             render(null, null);
           });
-        });
-
+        }
+        const step2Back = document.getElementById("bk-step2-back");
+        if (step2Back) {
+          step2Back.addEventListener("click", function () {
+            step = 1;
+            render(null, null);
+          });
+        }
         const catSel = document.getElementById("bk-cat");
         if (catSel) {
           catSel.addEventListener("change", function () {
@@ -760,21 +775,18 @@
             render(null, null);
           });
         }
-
-        const goBtn = document.getElementById("bk-go-step2");
-        if (goBtn) {
-          goBtn.addEventListener("click", function () {
-            if (!state.category) return render("Please select a consultation service first.", null);
-            step = 2;
+        bookingHost.querySelectorAll("[data-pick-method]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.method = btn.getAttribute("data-pick-method");
             render(null, null);
           });
-        }
-
-        const nextStepBtn = document.getElementById("bk-next-step");
-        if (nextStepBtn) {
-          nextStepBtn.addEventListener("click", function () {
-            if (!state.category) return render("Please select a consultation service to continue.", null);
-            step = 2;
+        });
+        const toStep3 = document.getElementById("bk-to-step3");
+        if (toStep3) {
+          toStep3.addEventListener("click", function () {
+            if (!state.category) return render("Please select a consultation service first.", null);
+            if (!state.method) return render("Please choose a consultation method.", null);
+            step = 3;
             render(null, null);
             bookingHost.scrollIntoView({ behavior: "smooth", block: "start" });
           });
@@ -848,7 +860,7 @@
           '" target="_blank" rel="noopener noreferrer">Open WhatsApp Now</a><button type="button" id="bk-copy" class="btn-secondary btn-sm">Copy Booking Message</button></div></div>'
         : "";
 
-      const step2Html =
+      const step3Html =
         '<form id="bk-form" novalidate style="padding:clamp(1.15rem,3vw,1.85rem);" class="space-y-4">' +
         (err
           ? '<div role="alert" style="padding:0.85rem 1rem;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:14px;font-weight:600;">' +
@@ -910,14 +922,14 @@
         "). I understand opening WhatsApp does not automatically confirm an appointment—confirmation is subject to availability.</span></label>" +
         handoff +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;padding-top:0.5rem;">' +
-        '<button type="button" id="bk-step2-back" class="btn-secondary btn-sm">&larr; Back to Services</button>' +
+        '<button type="button" id="bk-step3-back" class="btn-secondary btn-sm">&larr; Back</button>' +
         '<button type="submit" class="btn-primary">Confirm &amp; Send on WhatsApp &rarr;</button>' +
         "</div></div></form>";
 
       bookingHost.innerHTML =
         '<div class="form-card" style="padding:0;overflow:hidden;">' +
         topBarHtml +
-        step2Html +
+        step3Html +
         "</div>";
 
       const backSvcBtn = document.getElementById("bk-back-svc");
@@ -927,10 +939,10 @@
           render(null, null);
         });
       }
-      const step2Back = document.getElementById("bk-step2-back");
-      if (step2Back) {
-        step2Back.addEventListener("click", function () {
-          step = 1;
+      const step3Back = document.getElementById("bk-step3-back");
+      if (step3Back) {
+        step3Back.addEventListener("click", function () {
+          step = 2;
           render(null, null);
         });
       }
