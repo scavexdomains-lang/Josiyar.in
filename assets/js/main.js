@@ -400,11 +400,23 @@
     });
   });
 
-  /* 8. User-Friendly 4-Step WhatsApp Booking Wizard (book.html) */
+  /* 8. User-Friendly Adaptive WhatsApp Booking Experience (book.html) */
   const bookingHost = document.getElementById("booking-wizard-host");
   if (bookingHost) {
     const params = new URLSearchParams(window.location.search);
     const rawService = (params.get("service") || "").trim();
+
+    const SERVICE_CARDS = [
+      { name: "Marriage Consultation", sub: "Compatibility & Porutham", img: "/images/editorial/marriage-harmony.jpg", couple: true },
+      { name: "Love & Relationships", sub: "Harmony & Emotional Balance", img: "/images/editorial/prasanna-oracle.jpg", couple: true },
+      { name: "Career & Business", sub: "Growth & Strategic Timing", img: "/images/editorial/business-wealth.jpg", couple: false },
+      { name: "Vedic Numerology", sub: "Names, Numbers & Destiny", img: "/images/editorial/vedic-numerology.jpg", couple: false },
+      { name: "Prasanna Astrology", sub: "Instant Question Clarity", img: "/images/editorial/prasanna-oracle.jpg", couple: false },
+      { name: "Gemology", sub: "Planetary Gemstone Guidance", img: "/images/editorial/sacred-remedies.jpg", couple: false },
+      { name: "Horoscope and Birth Chart Services", sub: "Jathakam & Dasha Reading", img: "/images/editorial/vedic-manuscripts.jpg", couple: false },
+      { name: "Wealth & Property", sub: "Financial & Asset Stability", img: "/images/editorial/business-wealth.jpg", couple: false },
+      { name: "Health Astrology", sub: "Vitality & Well-being", img: "/images/editorial/health-vitality.jpg", couple: false },
+    ];
 
     const CATEGORIES = [
       "Vedic Numerology",
@@ -428,16 +440,7 @@
       "Planetary Transit Consultation",
       "Other Enquiry",
     ];
-    const POPULAR_CATEGORIES = [
-      "Marriage Consultation",
-      "Love & Relationships",
-      "Career & Business",
-      "Vedic Numerology",
-      "Prasanna Astrology",
-      "Gemology",
-      "Horoscope and Birth Chart Services",
-      "Wealth & Property",
-    ];
+
     const SERVICE_ALIASES = {
       "marriage & compatibility consultation": "Marriage Consultation",
       "marriage and compatibility consultation": "Marriage Consultation",
@@ -463,6 +466,17 @@
       return match || "";
     }
 
+    function getServiceImage(name) {
+      const card = SERVICE_CARDS.find(function (c) {
+        return c.name === name;
+      });
+      return card ? card.img : "/images/editorial/hero-armillary.jpg";
+    }
+
+    function isCoupleService(cat) {
+      return cat === "Marriage Consultation" || cat === "Love & Relationships";
+    }
+
     const initialService = resolveService(rawService);
     const METHODS = [
       "Online Consultation",
@@ -476,19 +490,9 @@
       "Evening (04:00 PM – 07:30 PM IST)",
       "Late Evening / International Time Zone (Coordinate on WhatsApp)",
     ];
-    const TITLES = [
-      "Select Service",
-      "Contact & Timing",
-      "Birth Details",
-      "Review & Send",
-    ];
-
-    function isCoupleService(cat) {
-      return cat === "Marriage Consultation" || cat === "Love & Relationships";
-    }
 
     const todayStr = new Date().toISOString().split("T")[0];
-    let step = initialService ? 2 : 1;
+    let showServicePicker = !initialService;
     const state = {
       category: initialService,
       method: "Online Consultation",
@@ -573,123 +577,97 @@
       return lines.join("\n");
     }
 
-    function validate(n) {
-      if (n === 1) {
-        if (!state.category) return "Please select a consultation service to continue.";
-        if (!state.method) return "Please choose a consultation method.";
+    function validateAll() {
+      if (!state.category) return "Please select a consultation service first.";
+      if (!state.method) return "Please choose a consultation method.";
+      if (isCoupleService(state.category)) {
+        if (!state.maleName.trim()) return "Please enter the Male person's full name.";
+        if (!state.maleDob) return "Please enter the Male person's date of birth.";
+        if (!state.malePob.trim()) return "Please enter the Male person's place of birth.";
+        if (!state.femaleName.trim()) return "Please enter the Female person's full name.";
+        if (!state.femaleDob) return "Please enter the Female person's date of birth.";
+        if (!state.femalePob.trim()) return "Please enter the Female person's place of birth.";
+      } else {
+        if (!state.dateOfBirth) return "Please enter your date of birth.";
+        if (!state.placeOfBirth.trim()) return "Please enter your place of birth.";
       }
-      if (n === 2) {
-        if (!state.fullName.trim()) return "Please enter your full name.";
-        if (!state.whatsappNumber.trim() || state.whatsappNumber.trim().length < 7)
-          return "Please enter a valid WhatsApp number with country code.";
-        if (state.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim()))
-          return "Please enter a valid email address or leave it blank.";
-        if (!state.country.trim()) return "Please enter your country.";
-        if (!state.city.trim()) return "Please enter your city.";
-        if (!state.preferredDate) return "Please choose a preferred date.";
-        if (!state.preferredTime) return "Please choose a preferred time window.";
-      }
-      if (n === 3) {
-        if (isCoupleService(state.category)) {
-          if (!state.maleName.trim()) return "Please enter the Male person's full name.";
-          if (!state.maleDob) return "Please enter the Male person's date of birth.";
-          if (!state.malePob.trim()) return "Please enter the Male person's place of birth.";
-          if (!state.femaleName.trim()) return "Please enter the Female person's full name.";
-          if (!state.femaleDob) return "Please enter the Female person's date of birth.";
-          if (!state.femalePob.trim()) return "Please enter the Female person's place of birth.";
-        } else {
-          if (!state.dateOfBirth) return "Please enter your date of birth.";
-          if (!state.placeOfBirth.trim()) return "Please enter your place of birth.";
-        }
-        if (!state.question.trim()) return "Please briefly describe your question or concern.";
-      }
-      if (n === 4 && !state.whatsappConsent) {
-        return "Please confirm consent to share your details via WhatsApp.";
-      }
+      if (!state.fullName.trim()) return "Please enter your full name.";
+      if (!state.whatsappNumber.trim() || state.whatsappNumber.trim().length < 7)
+        return "Please enter a valid WhatsApp number with country code.";
+      if (state.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim()))
+        return "Please enter a valid email address or leave it blank.";
+      if (!state.country.trim()) return "Please enter your country.";
+      if (!state.city.trim()) return "Please enter your city.";
+      if (!state.preferredDate) return "Please choose a preferred date.";
+      if (!state.preferredTime) return "Please choose a preferred time window.";
+      if (!state.question.trim()) return "Please briefly describe your question or concern.";
+      if (!state.whatsappConsent) return "Please confirm consent to share your details via WhatsApp.";
       return null;
     }
 
     function render(err, waHref) {
       const couple = isCoupleService(state.category);
-      const progress = TITLES.map(function (t, i) {
-        const s = i + 1;
-        const active = s === step;
-        const done = s < step;
-        const bg = active ? "#079e69" : done ? "#006b4b" : "#ffffff";
-        const fg = active || done ? "#ffffff" : "#465b54";
-        const bd = active || done ? "#006b4b" : "rgba(9,47,38,0.18)";
-        return (
-          '<li style="display:flex;flex-direction:column;gap:6px;"' +
-          (active ? ' aria-current="step"' : "") +
-          ">" +
-          '<div style="display:flex;align-items:center;gap:8px;">' +
-          '<span style="width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:11px;font-weight:700;background:' +
-          bg +
-          ";color:" +
-          fg +
-          ";border:1.5px solid " +
-          bd +
-          ';flex-shrink:0;">' +
-          (done ? "✓" : s) +
-          "</span>" +
-          '<span style="height:2px;flex:1;background:' +
-          (done ? "#079e69" : "rgba(9,47,38,0.1)") +
-          ';"></span></div>' +
-          '<span style="font-size:11.5px;font-weight:' +
-          (active ? "700" : "500") +
-          ";color:" +
-          (active ? "#006b4b" : "#465b54") +
-          ';">' +
-          t +
-          "</span></li>"
-        );
-      }).join("");
+      const svcImg = getServiceImage(state.category);
 
-      const selectedBanner = state.category
-        ? '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.9rem 1.25rem;background:linear-gradient(90deg,#eef8f4,#faf8f1);border-bottom:1px solid rgba(7,158,105,0.22);">' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:13.5px;color:#092f26;">' +
-          '<span style="display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:999px;background:#079e69;color:#ffffff;font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">Selected Service</span>' +
-          '<strong style="color:#006b4b;">' +
+      const selectedHeader = state.category
+        ? '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.15rem 1.5rem;background:linear-gradient(90deg,#eef8f4,#faf8f1);border-bottom:1px solid rgba(7,158,105,0.22);">' +
+          '<div style="display:flex;align-items:center;gap:0.9rem;min-width:0;">' +
+          '<div class="bk-svc-thumb" style="width:58px;height:58px;"><img src="' +
+          escapeHtml(svcImg) +
+          '" alt="' +
+          escapeHtml(state.category) +
+          '" /></div>' +
+          '<div><span style="display:inline-flex;align-items:center;padding:0.18rem 0.55rem;border-radius:999px;background:#079e69;color:#ffffff;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">Selected Service</span>' +
+          '<div style="margin-top:0.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;">' +
+          '<strong style="font-size:1.05rem;color:#092f26;font-family:var(--font-display);">' +
           escapeHtml(state.category) +
           "</strong>" +
-          '<span style="color:#465b54;">&bull; ' +
-          escapeHtml(state.method) +
-          "</span>" +
           (couple
-            ? '<span style="display:inline-flex;align-items:center;padding:0.18rem 0.55rem;border-radius:999px;background:#fff7e0;border:1px solid rgba(213,173,63,0.5);color:#7a5b0c;font-size:11px;font-weight:600;">Both Partners Required</span>'
+            ? '<span style="display:inline-flex;align-items:center;padding:0.16rem 0.55rem;border-radius:999px;background:#fff7e0;border:1px solid rgba(213,173,63,0.55);color:#7a5b0c;font-size:11px;font-weight:600;">Male &amp; Female Details Required</span>'
             : "") +
           "</div>" +
-          (step > 1
-            ? '<button type="button" id="bk-change-svc" style="background:none;border:0;padding:0.2rem 0.4rem;font-size:12.5px;font-weight:700;color:#006b4b;text-decoration:underline;cursor:pointer;">Change Service</button>'
-            : "") +
-          "</div>"
-        : '<div style="padding:0.85rem 1.25rem;background:#fffbeb;border-bottom:1px solid rgba(213,173,63,0.35);font-size:13.5px;color:#7a5b0c;font-weight:600;">No service selected yet — please choose your consultation service below to begin.</div>';
+          '<span style="font-size:12.5px;color:#465b54;">' +
+          escapeHtml(state.method) +
+          "</span></div></div>" +
+          '<button type="button" id="bk-toggle-picker" class="btn-secondary btn-sm">' +
+          (showServicePicker ? "Hide Service List" : "Change Service") +
+          "</button></div>"
+        : '<div style="padding:1rem 1.5rem;background:linear-gradient(90deg,#fffbeb,#faf8f1);border-bottom:1px solid rgba(213,173,63,0.35);font-size:14px;color:#7a5b0c;font-weight:600;">Step 1: Please choose your consultation service below to continue.</div>';
 
-      let fields = "";
-      if (step === 1) {
-        fields =
-          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 01 — Choose Your Consultation Service</h2>' +
-          '<p class="text-muted mt-1 mb-3">Tap a popular service below or select from all 19 specialised services, then choose how you would like to consult.</p>' +
-          '<div class="space-y-4">' +
-          '<div><span class="field-label">Quick Select Popular Services</span><div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.35rem;">' +
-          POPULAR_CATEGORIES.map(function (c) {
-            const sel = state.category === c;
+      const servicePickerHtml = showServicePicker
+        ? '<div style="padding:clamp(1.25rem,3vw,2rem);background:#ffffff;border-bottom:1px solid rgba(9,47,38,0.1);">' +
+          '<div style="margin-bottom:1rem;"><h2 class="lux-heading" style="margin:0;font-size:1.35rem;">Choose Your <span class="accent">Consultation Service</span></h2>' +
+          '<p class="text-muted mt-1" style="margin-bottom:0;">Select a service card below or pick from all 19 services in the dropdown.</p></div>' +
+          '<div class="bk-svc-grid">' +
+          SERVICE_CARDS.map(function (c) {
+            const sel = state.category === c.name;
             return (
-              '<button type="button" data-quick-cat="' +
-              escapeHtml(c) +
-              '" style="padding:0.52rem 0.9rem;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s ease;border:1.5px solid ' +
-              (sel ? "#079e69" : "rgba(9,47,38,0.16)") +
-              ";background:" +
-              (sel ? "#079e69" : "#ffffff") +
-              ";color:" +
-              (sel ? "#ffffff" : "#092f26") +
-              ';">' +
-              escapeHtml(c) +
-              "</button>"
+              '<button type="button" data-pick-svc="' +
+              escapeHtml(c.name) +
+              '" class="bk-svc-card' +
+              (sel ? " is-selected" : "") +
+              '">' +
+              '<div class="bk-svc-thumb"><img src="' +
+              escapeHtml(c.img) +
+              '" alt="' +
+              escapeHtml(c.name) +
+              '" loading="lazy" /></div>' +
+              '<div style="min-width:0;flex:1;">' +
+              '<div style="font-family:var(--font-display);font-size:0.86rem;font-weight:700;color:#092f26;line-height:1.25;">' +
+              escapeHtml(c.name) +
+              "</div>" +
+              '<div style="font-size:12px;color:#465b54;margin-top:2px;">' +
+              escapeHtml(c.sub) +
+              "</div>" +
+              (c.couple
+                ? '<span style="display:inline-block;margin-top:4px;font-size:10px;font-weight:700;color:#006b4b;background:#eef8f4;padding:1px 6px;border-radius:999px;border:1px solid rgba(7,158,105,0.28);">Male &amp; Female</span>'
+                : "") +
+              "</div></button>"
             );
           }).join("") +
-          "</div></div>" +
-          '<div><label class="field-label" for="bk-cat">Or Choose from All Services *</label><select id="bk-cat" data-f="category" class="field-input" required><option value="">— Select a consultation service —</option>' +
+          "</div>" +
+          '<div class="grid-2 mt-4">' +
+          '<div><label class="field-label" for="bk-cat">Or Select from All 19 Services *</label><select id="bk-cat" data-f="category" class="field-input"><option value="">— Select a consultation service —</option>' +
           CATEGORIES.map(function (c) {
             return (
               '<option value="' +
@@ -702,32 +680,99 @@
             );
           }).join("") +
           "</select></div>" +
-          '<fieldset style="border:0;padding:0;margin:0;"><legend class="field-label">Preferred Consultation Method *</legend><div class="grid-2">' +
+          '<div><label class="field-label" for="bk-method">Consultation Method *</label><select id="bk-method" data-f="method" class="field-input">' +
           METHODS.map(function (m) {
-            const sel = state.method === m;
             return (
-              '<label style="display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:12px;border:1.5px solid ' +
-              (sel ? "#079e69" : "rgba(9,47,38,0.16)") +
-              ";background:" +
-              (sel ? "#eef8f4" : "#ffffff") +
-              ';cursor:pointer;font-size:14px;font-weight:600;color:#092f26;">' +
-              '<input type="radio" name="method" data-f="method" value="' +
+              '<option value="' +
               escapeHtml(m) +
               '"' +
-              (sel ? " checked" : "") +
-              ' style="margin-top:3px;accent-color:#079e69;" />' +
-              "<span>" +
+              (state.method === m ? " selected" : "") +
+              ">" +
               escapeHtml(m) +
-              "</span></label>"
+              "</option>"
             );
           }).join("") +
-          "</div></fieldset></div>";
-      } else if (step === 2) {
-        fields =
-          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 02 — Your Contact &amp; Preferred Timing</h2>' +
-          '<p class="text-muted mt-1 mb-3">Tell us how to reach you on WhatsApp and when you prefer to have your session.</p>' +
+          "</select></div></div></div>"
+        : "";
+
+      const birthSectionHtml = couple
+        ? '<div class="space-y-4">' +
+          '<div><h3 class="lux-heading" style="margin:0;font-size:1.2rem;">Male &amp; Female <span class="accent">Birth Details</span></h3>' +
+          '<p class="text-muted mt-1" style="margin-bottom:0;">Please enter both partners’ birth details below (Male on the left, Female on the right). Leave birth time blank if unknown.</p></div>' +
+          '<div class="bk-couple-grid">' +
+          '<div class="bk-partner-box is-male">' +
+          '<h4 class="lux-card-title" style="color:#006b4b;margin:0 0 0.85rem;">Male Person Details</h4>' +
+          '<div class="space-y-4">' +
+          '<div><label class="field-label" for="bk-m-name">Male Full Name *</label><input id="bk-m-name" data-f="maleName" class="field-input" type="text" required value="' +
+          escapeHtml(state.maleName) +
+          '" placeholder="Enter male person name" /></div>' +
+          '<div><label class="field-label" for="bk-m-dob">Date of Birth *</label><input id="bk-m-dob" data-f="maleDob" class="field-input" type="date" required value="' +
+          escapeHtml(state.maleDob) +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-m-tob">Time of Birth (Optional)</label><input id="bk-m-tob" data-f="maleTob" class="field-input" type="time" value="' +
+          escapeHtml(state.maleTob) +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-m-pob">Place of Birth *</label><input id="bk-m-pob" data-f="malePob" class="field-input" type="text" required value="' +
+          escapeHtml(state.malePob) +
+          '" placeholder="City, State / Country" /></div>' +
+          "</div></div>" +
+          '<div class="bk-partner-box is-female">' +
+          '<h4 class="lux-card-title" style="color:#006b4b;margin:0 0 0.85rem;">Female Person Details</h4>' +
+          '<div class="space-y-4">' +
+          '<div><label class="field-label" for="bk-f-name">Female Full Name *</label><input id="bk-f-name" data-f="femaleName" class="field-input" type="text" required value="' +
+          escapeHtml(state.femaleName) +
+          '" placeholder="Enter female person name" /></div>' +
+          '<div><label class="field-label" for="bk-f-dob">Date of Birth *</label><input id="bk-f-dob" data-f="femaleDob" class="field-input" type="date" required value="' +
+          escapeHtml(state.femaleDob) +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-f-tob">Time of Birth (Optional)</label><input id="bk-f-tob" data-f="femaleTob" class="field-input" type="time" value="' +
+          escapeHtml(state.femaleTob) +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-f-pob">Place of Birth *</label><input id="bk-f-pob" data-f="femalePob" class="field-input" type="text" required value="' +
+          escapeHtml(state.femalePob) +
+          '" placeholder="City, State / Country" /></div>' +
+          "</div></div></div></div>"
+        : '<div class="space-y-4">' +
+          '<div><h3 class="lux-heading" style="margin:0;font-size:1.2rem;">Birth <span class="accent">Details</span></h3>' +
+          '<p class="text-muted mt-1" style="margin-bottom:0;">If your exact birth time is unknown, leave it blank—Prasanna or numerology context can still be discussed.</p></div>' +
           '<div class="grid-2">' +
-          '<div style="grid-column:1/-1;"><label class="field-label" for="bk-name">Full Name *</label><input id="bk-name" data-f="fullName" class="field-input" type="text" autocomplete="name" required value="' +
+          '<div><label class="field-label" for="bk-dob">Date of Birth *</label><input id="bk-dob" data-f="dateOfBirth" class="field-input" type="date" required value="' +
+          escapeHtml(state.dateOfBirth) +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-tob">Time of Birth (Optional)</label><input id="bk-tob" data-f="timeOfBirth" class="field-input" type="time" value="' +
+          escapeHtml(state.timeOfBirth) +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-pob">Place of Birth *</label><input id="bk-pob" data-f="placeOfBirth" class="field-input" type="text" required value="' +
+          escapeHtml(state.placeOfBirth) +
+          '" placeholder="City, State / Country" /></div>' +
+          '<div><label class="field-label" for="bk-gender">Gender (Optional)</label><select id="bk-gender" data-f="gender" class="field-input"><option value="">Optional</option><option value="Male"' +
+          (state.gender === "Male" ? " selected" : "") +
+          '>Male</option><option value="Female"' +
+          (state.gender === "Female" ? " selected" : "") +
+          '>Female</option><option value="Other"' +
+          (state.gender === "Other" ? " selected" : "") +
+          ">Other</option></select></div></div></div>";
+
+      const handoff = waHref
+        ? '<div class="info-tile info-tile-mint mt-4"><p style="margin:0;font-weight:700;color:#006b4b;">WhatsApp Booking Message Prepared!</p><p class="lux-card-text">Please send the message inside WhatsApp (' +
+          WHATSAPP_DISPLAY +
+          '). Confirmation is separate and subject to availability.</p><div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;"><a class="btn-primary btn-sm" href="' +
+          waHref +
+          '" target="_blank" rel="noopener noreferrer">Open WhatsApp Now</a><button type="button" id="bk-copy" class="btn-secondary btn-sm">Copy Booking Message</button></div></div>'
+        : "";
+
+      const detailsFormHtml = state.category
+        ? '<form id="bk-form" novalidate style="padding:clamp(1.35rem,3.5vw,2.25rem);" class="space-y-6">' +
+          (err
+            ? '<div role="alert" style="padding:0.85rem 1rem;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:14px;font-weight:600;">' +
+              escapeHtml(err) +
+              "</div>"
+            : "") +
+          birthSectionHtml +
+          '<div class="space-y-4">' +
+          '<div><h3 class="lux-heading" style="margin:0;font-size:1.2rem;">Your Contact &amp; <span class="accent">Preferred Timing</span></h3></div>' +
+          '<div class="grid-2">' +
+          '<div style="grid-column:1/-1;"><label class="field-label" for="bk-name">Your Full Name *</label><input id="bk-name" data-f="fullName" class="field-input" type="text" autocomplete="name" required value="' +
           escapeHtml(state.fullName) +
           '" placeholder="Enter your full name" /></div>' +
           '<div><label class="field-label" for="bk-wa">WhatsApp Number *</label><input id="bk-wa" data-f="whatsappNumber" class="field-input" type="tel" autocomplete="tel" required value="' +
@@ -759,193 +804,52 @@
               "</option>"
             );
           }).join("") +
-          "</select></div></div>";
-      } else if (step === 3) {
-        if (couple) {
-          fields =
-            '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 03 — Male &amp; Female Birth Details</h2>' +
-            '<p class="text-muted mt-1 mb-3">For <strong>' +
-            escapeHtml(state.category) +
-            '</strong>, please enter the birth details of both the Male and Female persons below. Leave birth time blank if unknown.</p>' +
-            '<div class="grid-2">' +
-            '<div class="info-tile" style="background:#faf8f1;border-color:rgba(213,173,63,0.45);">' +
-            '<h3 class="lux-card-title" style="color:#006b4b;margin-bottom:0.85rem;">Male Person Details</h3>' +
-            '<div class="space-y-4">' +
-            '<div><label class="field-label" for="bk-m-name">Full Name *</label><input id="bk-m-name" data-f="maleName" class="field-input" type="text" required value="' +
-            escapeHtml(state.maleName) +
-            '" placeholder="Male person full name" /></div>' +
-            '<div><label class="field-label" for="bk-m-dob">Date of Birth *</label><input id="bk-m-dob" data-f="maleDob" class="field-input" type="date" required value="' +
-            escapeHtml(state.maleDob) +
-            '" /></div>' +
-            '<div><label class="field-label" for="bk-m-tob">Time of Birth (Optional)</label><input id="bk-m-tob" data-f="maleTob" class="field-input" type="time" value="' +
-            escapeHtml(state.maleTob) +
-            '" /></div>' +
-            '<div><label class="field-label" for="bk-m-pob">Place of Birth *</label><input id="bk-m-pob" data-f="malePob" class="field-input" type="text" required value="' +
-            escapeHtml(state.malePob) +
-            '" placeholder="City, State / Country" /></div>' +
-            "</div></div>" +
-            '<div class="info-tile" style="background:#eef8f4;border-color:rgba(7,158,105,0.35);">' +
-            '<h3 class="lux-card-title" style="color:#006b4b;margin-bottom:0.85rem;">Female Person Details</h3>' +
-            '<div class="space-y-4">' +
-            '<div><label class="field-label" for="bk-f-name">Full Name *</label><input id="bk-f-name" data-f="femaleName" class="field-input" type="text" required value="' +
-            escapeHtml(state.femaleName) +
-            '" placeholder="Female person full name" /></div>' +
-            '<div><label class="field-label" for="bk-f-dob">Date of Birth *</label><input id="bk-f-dob" data-f="femaleDob" class="field-input" type="date" required value="' +
-            escapeHtml(state.femaleDob) +
-            '" /></div>' +
-            '<div><label class="field-label" for="bk-f-tob">Time of Birth (Optional)</label><input id="bk-f-tob" data-f="femaleTob" class="field-input" type="time" value="' +
-            escapeHtml(state.femaleTob) +
-            '" /></div>' +
-            '<div><label class="field-label" for="bk-f-pob">Place of Birth *</label><input id="bk-f-pob" data-f="femalePob" class="field-input" type="text" required value="' +
-            escapeHtml(state.femalePob) +
-            '" placeholder="City, State / Country" /></div>' +
-            "</div></div>" +
-            '<div style="grid-column:1/-1;"><label class="field-label" for="bk-q">Relationship / Compatibility Question *</label><textarea id="bk-q" data-f="question" rows="3" class="field-input" required placeholder="Briefly share what you would like to discuss (e.g. marriage matching, compatibility, timing).">' +
-            escapeHtml(state.question) +
-            "</textarea></div>" +
-            '<div style="grid-column:1/-1;"><label class="field-label" for="bk-add">Additional Information (Optional)</label><textarea id="bk-add" data-f="additionalInfo" rows="2" class="field-input" placeholder="Any extra context or time zone notes.">' +
-            escapeHtml(state.additionalInfo) +
-            "</textarea></div></div>";
-        } else {
-          fields =
-            '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 03 — Birth Details &amp; Questions</h2>' +
-            '<p class="text-muted mt-1 mb-3">If your exact birth time is unknown, leave it blank—Prasanna or numerology context can still be discussed.</p>' +
-            '<div class="grid-2">' +
-            '<div><label class="field-label" for="bk-dob">Date of Birth *</label><input id="bk-dob" data-f="dateOfBirth" class="field-input" type="date" required value="' +
-            escapeHtml(state.dateOfBirth) +
-            '" /></div>' +
-            '<div><label class="field-label" for="bk-tob">Time of Birth (Optional)</label><input id="bk-tob" data-f="timeOfBirth" class="field-input" type="time" value="' +
-            escapeHtml(state.timeOfBirth) +
-            '" /></div>' +
-            '<div><label class="field-label" for="bk-pob">Place of Birth *</label><input id="bk-pob" data-f="placeOfBirth" class="field-input" type="text" required value="' +
-            escapeHtml(state.placeOfBirth) +
-            '" placeholder="City, State / Country" /></div>' +
-            '<div><label class="field-label" for="bk-gender">Gender (Optional)</label><select id="bk-gender" data-f="gender" class="field-input"><option value="">Optional</option><option value="Male"' +
-            (state.gender === "Male" ? " selected" : "") +
-            '>Male</option><option value="Female"' +
-            (state.gender === "Female" ? " selected" : "") +
-            '>Female</option><option value="Other"' +
-            (state.gender === "Other" ? " selected" : "") +
-            ">Other</option></select></div>" +
-            '<div style="grid-column:1/-1;"><label class="field-label" for="bk-q">Specific Question or Concern *</label><textarea id="bk-q" data-f="question" rows="4" class="field-input" required placeholder="Briefly share what you would like to discuss.">' +
-            escapeHtml(state.question) +
-            "</textarea></div>" +
-            '<div style="grid-column:1/-1;"><label class="field-label" for="bk-add">Additional Information (Optional)</label><textarea id="bk-add" data-f="additionalInfo" rows="2" class="field-input" placeholder="Any extra context or time zone notes.">' +
-            escapeHtml(state.additionalInfo) +
-            "</textarea></div></div>";
-        }
-      } else {
-        const handoff = waHref
-          ? '<div class="info-tile info-tile-mint mt-4"><p style="margin:0;font-weight:700;color:#006b4b;">WhatsApp Booking Message Prepared!</p><p class="lux-card-text">Please send the message inside WhatsApp (' +
-            WHATSAPP_DISPLAY +
-            '). Confirmation is separate and subject to availability.</p><div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;"><a class="btn-primary btn-sm" href="' +
-            waHref +
-            '" target="_blank" rel="noopener noreferrer">Open WhatsApp Now</a><button type="button" id="bk-copy" class="btn-secondary btn-sm">Copy Booking Message</button></div></div>'
-          : "";
-
-        const birthSummary = couple
-          ? '<div><strong style="color:#006b4b;">Male Person</strong><p style="margin:4px 0 0;">' +
-            escapeHtml(state.maleName) +
-            "<br/>DOB: " +
-            escapeHtml(state.maleDob) +
-            "<br/>Time: " +
-            escapeHtml(state.maleTob || "Not provided") +
-            "<br/>Place: " +
-            escapeHtml(state.malePob) +
-            "</p></div>" +
-            '<div><strong style="color:#006b4b;">Female Person</strong><p style="margin:4px 0 0;">' +
-            escapeHtml(state.femaleName) +
-            "<br/>DOB: " +
-            escapeHtml(state.femaleDob) +
-            "<br/>Time: " +
-            escapeHtml(state.femaleTob || "Not provided") +
-            "<br/>Place: " +
-            escapeHtml(state.femalePob) +
-            "</p></div>"
-          : '<div><strong style="color:#006b4b;">Birth Details</strong><p style="margin:4px 0 0;">DOB: ' +
-            escapeHtml(state.dateOfBirth) +
-            "<br/>Time: " +
-            escapeHtml(state.timeOfBirth || "Not provided") +
-            "<br/>Place: " +
-            escapeHtml(state.placeOfBirth) +
-            "</p></div>";
-
-        fields =
-          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 04 — Review &amp; Send via WhatsApp</h2>' +
-          '<p class="text-muted mt-1 mb-3">Confirm your details before opening WhatsApp (' +
-          WHATSAPP_DISPLAY +
-          ").</p>" +
-          '<div class="info-tile" style="background:#faf8f1;"><div class="grid-2" style="font-size:14px;">' +
-          '<div><strong style="color:#006b4b;">Selected Service</strong><p style="margin:4px 0 0;">' +
-          escapeHtml(state.category) +
-          "<br/>" +
-          escapeHtml(state.method) +
-          "<br/>" +
-          escapeHtml(state.preferredDate + " • " + state.preferredTime) +
-          "</p></div>" +
-          '<div><strong style="color:#006b4b;">Contact Details</strong><p style="margin:4px 0 0;">' +
-          escapeHtml(state.fullName) +
-          "<br/>" +
-          escapeHtml(state.whatsappNumber) +
-          (state.email ? "<br/>" + escapeHtml(state.email) : "") +
-          "<br/>" +
-          escapeHtml(state.city + ", " + state.country) +
-          "</p></div>" +
-          birthSummary +
-          '<div style="grid-column:1/-1;"><strong style="color:#006b4b;">Question</strong><p style="margin:4px 0 0;">' +
+          "</select></div></div></div>" +
+          '<div class="space-y-4">' +
+          '<div><label class="field-label" for="bk-q">' +
+          (couple ? "Relationship / Compatibility Question *" : "Specific Question or Concern *") +
+          '</label><textarea id="bk-q" data-f="question" rows="3" class="field-input" required placeholder="Briefly share what you would like to discuss.">' +
           escapeHtml(state.question) +
-          "</p></div></div></div>" +
-          '<label style="display:flex;align-items:flex-start;gap:10px;margin-top:1.25rem;padding:1rem;border-radius:12px;border:1px solid rgba(9,47,38,0.16);background:#fff;font-size:13.5px;color:#0c261f;cursor:pointer;">' +
+          "</textarea></div>" +
+          '<div><label class="field-label" for="bk-add">Additional Information (Optional)</label><textarea id="bk-add" data-f="additionalInfo" rows="2" class="field-input" placeholder="Any extra context or time zone notes.">' +
+          escapeHtml(state.additionalInfo) +
+          "</textarea></div>" +
+          '<label style="display:flex;align-items:flex-start;gap:10px;padding:1rem;border-radius:12px;border:1px solid rgba(9,47,38,0.16);background:#faf8f1;font-size:13.5px;color:#0c261f;cursor:pointer;">' +
           '<input type="checkbox" data-f="whatsappConsent"' +
           (state.whatsappConsent ? " checked" : "") +
           ' style="margin-top:3px;accent-color:#079e69;" />' +
           "<span>I consent to share these details via WhatsApp with <strong>josiyar.in®</strong> (" +
           WHATSAPP_DISPLAY +
           "). I understand opening WhatsApp does not automatically confirm an appointment—confirmation is subject to availability.</span></label>" +
-          handoff;
-      }
+          handoff +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;padding-top:1rem;border-top:1px solid rgba(9,47,38,0.1);">' +
+          '<span style="font-size:12.5px;color:#465b54;">Confidential WhatsApp Coordination</span>' +
+          '<button type="submit" class="btn-primary">Confirm &amp; Send on WhatsApp</button>' +
+          "</div></div></form>"
+        : "";
 
       bookingHost.innerHTML =
         '<div class="form-card" style="padding:0;overflow:hidden;">' +
-        selectedBanner +
-        '<nav aria-label="Booking Steps" style="padding:1.25rem 1.5rem;background:linear-gradient(90deg,#faf8f1,#eef8f4);border-bottom:1px solid rgba(213,173,63,0.35);">' +
-        '<ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem;">' +
-        progress +
-        "</ol></nav>" +
-        '<form id="bk-form" novalidate style="padding:clamp(1.35rem,3.5vw,2.5rem);">' +
-        (err
-          ? '<div role="alert" style="margin-bottom:1.25rem;padding:0.85rem 1rem;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:14px;font-weight:600;">' +
-            escapeHtml(err) +
-            "</div>"
-          : "") +
-        fields +
-        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(9,47,38,0.1);">' +
-        (step > 1
-          ? '<button type="button" id="bk-prev" class="btn-secondary btn-sm">&larr; Previous Step</button>'
-          : '<span style="font-size:12.5px;color:#465b54;">Confidential WhatsApp Coordination</span>') +
-        (step < 4
-          ? '<button type="button" id="bk-next" class="btn-primary">Continue to Step 0' +
-            (step + 1) +
-            " &rarr;</button>"
-          : '<button type="submit" class="btn-primary">Confirm &amp; Send on WhatsApp</button>') +
-        "</div></form></div>";
+        selectedHeader +
+        servicePickerHtml +
+        detailsFormHtml +
+        "</div>";
 
-      bookingHost.querySelectorAll("[data-quick-cat]").forEach(function (btn) {
+      const toggleBtn = document.getElementById("bk-toggle-picker");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+          showServicePicker = !showServicePicker;
+          render(null, null);
+        });
+      }
+
+      bookingHost.querySelectorAll("[data-pick-svc]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          state.category = btn.getAttribute("data-quick-cat");
+          state.category = btn.getAttribute("data-pick-svc");
+          showServicePicker = false;
           render(null, null);
         });
       });
-
-      const changeSvcBtn = document.getElementById("bk-change-svc");
-      if (changeSvcBtn) {
-        changeSvcBtn.addEventListener("click", function () {
-          step = 1;
-          render(null, null);
-          const h = bookingHost.querySelector("h2");
-          if (h) h.focus();
-        });
-      }
 
       bookingHost.querySelectorAll("[data-f]").forEach(function (el) {
         const key = el.getAttribute("data-f");
@@ -957,32 +861,15 @@
           if (el.type === "checkbox") state[key] = Boolean(el.checked);
           else {
             state[key] = el.value;
-            if (el.type === "radio" || key === "category") render(null, null);
+            if (key === "category") {
+              if (state.category) showServicePicker = false;
+              render(null, null);
+            } else if (key === "method") {
+              render(null, null);
+            }
           }
         });
       });
-
-      const prevBtn = document.getElementById("bk-prev");
-      if (prevBtn) {
-        prevBtn.addEventListener("click", function () {
-          step = Math.max(1, step - 1);
-          render(null, null);
-          const h = bookingHost.querySelector("h2");
-          if (h) h.focus();
-        });
-      }
-
-      const nextBtn = document.getElementById("bk-next");
-      if (nextBtn) {
-        nextBtn.addEventListener("click", function () {
-          const eMsg = validate(step);
-          if (eMsg) return render(eMsg, null);
-          step = Math.min(4, step + 1);
-          render(null, null);
-          const h = bookingHost.querySelector("h2");
-          if (h) h.focus();
-        });
-      }
 
       const copyBtn = document.getElementById("bk-copy");
       if (copyBtn) {
@@ -999,13 +886,8 @@
       if (form) {
         form.addEventListener("submit", function (e) {
           e.preventDefault();
-          for (let i = 1; i <= 4; i += 1) {
-            const eMsg = validate(i);
-            if (eMsg) {
-              step = i;
-              return render(eMsg, null);
-            }
-          }
+          const eMsg = validateAll();
+          if (eMsg) return render(eMsg, null);
           const href = buildWhatsAppUrl(formatMsg());
           render(null, href);
           window.open(href, "_blank", "noopener,noreferrer");
