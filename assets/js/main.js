@@ -532,7 +532,7 @@
         "Service: " + state.category,
         "Method: " + state.method,
         "Preferred Date: " + state.preferredDate,
-        "Preferred Time: " + state.preferredTime,
+        "Preferred Time: " + state.preferredTime + " IST",
         "",
         "Contact Details:",
         "Name: " + state.fullName.trim(),
@@ -891,19 +891,9 @@
         '" required value="' +
         escapeHtml(state.preferredDate) +
         '" /></div>' +
-        '<div><label class="field-label" for="bk-slot">Preferred Time *</label><select id="bk-slot" data-f="preferredTime" class="field-input" style="background:#ffffff;" required><option value="">— Select time window —</option>' +
-        SLOTS.map(function (sl) {
-          return (
-            '<option value="' +
-            escapeHtml(sl) +
-            '"' +
-            (state.preferredTime === sl ? " selected" : "") +
-            ">" +
-            escapeHtml(sl) +
-            "</option>"
-          );
-        }).join("") +
-        "</select></div></div></div>" +
+        '<div><label class="field-label" for="bk-slot">Preferred Time (IST) *</label><input id="bk-slot" data-f="preferredTime" class="field-input" style="background:#ffffff;" type="time" required value="' +
+        escapeHtml(state.preferredTime) +
+        '" /></div></div></div>' +
         '<div class="bk-panel space-y-4">' +
         '<div><label class="field-label" for="bk-q">' +
         (couple ? "Relationship / Compatibility Question *" : "Specific Question or Concern *") +
