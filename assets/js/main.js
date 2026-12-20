@@ -424,6 +424,8 @@
       "Muhurtham and Auspicious Timing",
       "Vedic Astrology Specialised Services",
       "Dosha Analysis and Traditional Remedies",
+      "Horoscope and Child Birth Chart Services",
+      "Planetary Transit Consultation",
       "Other Enquiry",
     ];
     const METHODS = [
