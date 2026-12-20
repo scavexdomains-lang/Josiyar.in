@@ -1182,6 +1182,12 @@ a {
     width: 100%;
     margin-inline: auto;
   }
+  .lux-card-media {
+    margin-inline: auto;
+  }
+  .lux-card-media img {
+    object-position: center center;
+  }
 }
 
 /* Expertise Executive Row Card */
@@ -1868,6 +1874,12 @@ details.faq-item .faq-answer {
   .bk-svc-card {
     max-width: 380px;
     margin-inline: auto;
+  }
+  .bk-svc-thumb {
+    margin-inline: auto;
+  }
+  .bk-svc-thumb img {
+    object-position: center center;
   }
 }
 
