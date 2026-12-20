@@ -448,11 +448,12 @@
       "Vedic Astrology Specialised Services",
       "Dosha Analysis and Traditional Remedies",
       "Horoscope and Child Birth Chart Services",
-      "Planetary Transit Consultation",
+      "Planetary Transit Consultation (Daily, Weekly, Monthly, Yearly and Decads)",
       "Other Enquiry",
     ];
 
     const SERVICE_ALIASES = {
+      "planetary transit consultation": "Planetary Transit Consultation (Daily, Weekly, Monthly, Yearly and Decads)",
       "marriage & compatibility consultation": "Marriage Consultation",
       "marriage and compatibility consultation": "Marriage Consultation",
       "love & personal relationships": "Love & Relationships",
