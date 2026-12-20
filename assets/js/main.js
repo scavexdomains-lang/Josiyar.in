@@ -175,12 +175,12 @@
     },
     {
       slug: "siddhar-bogar-heritage-and-palani-tradition",
-      title: "Siddhar Bogar, Navapashana & the Sanjeevi Mantra Lineage",
-      category: "Siddhar Bogar",
+      title: "Siddhar Boghar, Navapashana & the Sanjeevi Mantra Lineage",
+      category: "Siddhar Boghar",
       readingTime: "6 min read",
       date: "2026-11-02",
       excerpt:
-        "Exploring the sacred lineage of Siddhar Bogar, the 64,000-herb Palani Murugan Navapashana tradition, and reverence for Sukrachariyar.",
+        "Exploring the sacred lineage of Siddhar Boghar, the 64,000-herb Palani Murugan Navapashana tradition, and reverence for Sukrachariyar.",
       image: "/images/editorial/siddhar-herbal.jpg",
       alt: "Carved bronze ritual vessel, sandalwood, turmeric, and dried botanicals on stone",
     },
@@ -257,7 +257,7 @@
       readingTime: "5 min read",
       date: "2026-09-06",
       excerpt:
-        "How josiyar.in® designs easy-to-follow, personalised remedies rooted in Siddhar Bogar’s sacred wisdom.",
+        "How josiyar.in® designs easy-to-follow, personalised remedies rooted in Siddhar Boghar’s sacred wisdom.",
       image: "/images/editorial/health-vitality.jpg",
       alt: "Brass mortar and pestle, copper vessel, and tulsi leaves on travertine",
     },
