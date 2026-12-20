@@ -626,18 +626,18 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  min-height: 50px;
-  padding: 0.78rem 1.65rem;
+  min-height: 48px;
+  padding: 0.78rem 1.45rem;
   border-radius: 999px;
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
   text-align: center;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .btn-primary {
@@ -743,12 +743,12 @@ a {
 }
 
 .lux-heading {
-  margin: 0.95rem 0 0;
+  margin: 0.85rem 0 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.55rem, 3.1vw, 2.55rem);
-  line-height: 1.2;
-  letter-spacing: 0.03em;
+  font-size: clamp(1.35rem, 4.8vw, 2.5rem);
+  line-height: 1.22;
+  letter-spacing: 0.02em;
   color: var(--forest);
   overflow-wrap: break-word;
 }
@@ -814,13 +814,14 @@ a {
 }
 
 .hero-title {
-  margin: 1rem 0 0;
+  margin: 0.9rem 0 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.95rem, 4.2vw, 3.35rem);
-  line-height: 1.16;
-  letter-spacing: 0.025em;
+  font-size: clamp(1.65rem, 5.8vw, 3.3rem);
+  line-height: 1.18;
+  letter-spacing: 0.02em;
   color: var(--forest);
+  overflow-wrap: break-word;
 }
 
 .hero-title .accent {
@@ -1606,6 +1607,19 @@ details.faq-item .faq-answer {
 .mb-3 { margin-bottom: 1rem; }
 .space-y-4 > * + * { margin-top: 1.15rem; }
 .space-y-6 > * + * { margin-top: 1.75rem; }
+
+@media (max-width: 480px) {
+  .section { padding-block: 2.5rem; }
+  .lux-heading-inner { padding: 1.2rem 1.1rem; }
+  .lux-heading-box { margin-bottom: 1.75rem; border-radius: 18px; }
+  .lux-heading-inner { border-radius: 16px; }
+  .logo-stage { padding: 0.6rem; }
+  .logo-card { padding: 1.35rem 1.15rem; border-radius: 20px; }
+  .info-tile { padding: 1.1rem; }
+  .cta-banner { padding: 2rem 1.15rem; border-radius: 20px; }
+  .wa-float { padding: 0.48rem 0.85rem 0.48rem 0.5rem; font-size: 12px; }
+  .wa-float-icon { width: 30px; height: 30px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
