@@ -309,7 +309,7 @@ a {
   left: 50%;
   transform: translateX(-50%);
   padding-top: 12px;
-  width: 580px;
+  width: min(680px, 92vw);
   z-index: 120;
 }
 
@@ -323,6 +323,8 @@ a {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   padding: 1.25rem 1.4rem;
+  max-height: 76vh;
+  overflow-y: auto;
 }
 
 .nav-dropdown-head {
