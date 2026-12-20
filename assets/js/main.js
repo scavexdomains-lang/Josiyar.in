@@ -8,149 +8,125 @@
   function buildWhatsAppUrl(message) {
     const text =
       message ||
-      "Namaste josiyar.in®, I would like to enquire about booking a private astrology consultation.";
+      "Namaste josiyar.in®, I would like to enquire about booking a private astrology consultation with Senthilbalaji.P.";
     return "https://wa.me/" + WHATSAPP_E164 + "?text=" + encodeURIComponent(text);
   }
 
-  /* =========================================================================
-     1. DYNAMIC COPYRIGHT YEAR
-  ========================================================================= */
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* 1. Dynamic Copyright Year */
   document.querySelectorAll("[data-current-year]").forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
   });
 
-  /* =========================================================================
-     2. DESKTOP SERVICES DROPDOWN
-  ========================================================================= */
-  const desktopDropdownWrap = document.querySelector("[data-desktop-services]");
-  if (desktopDropdownWrap) {
-    const triggerBtn = desktopDropdownWrap.querySelector("[data-services-toggle]");
-    const panel = desktopDropdownWrap.querySelector("[data-services-panel]");
+  /* 2. Desktop Services Dropdown */
+  const desktopDropdown = document.querySelector("[data-desktop-services]");
+  if (desktopDropdown) {
+    const trigger = desktopDropdown.querySelector("[data-services-toggle]");
+    const panel = desktopDropdown.querySelector("[data-services-panel]");
     let closeTimer = null;
 
-    function setDropdown(open) {
-      if (!panel || !triggerBtn) return;
+    function setOpen(open) {
+      if (!panel || !trigger) return;
       panel.hidden = !open;
-      triggerBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      const icon = triggerBtn.querySelector("svg");
-      if (icon) {
-        icon.style.transform = open ? "rotate(180deg)" : "";
-      }
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      const svg = trigger.querySelector("svg");
+      if (svg) svg.style.transform = open ? "rotate(180deg)" : "";
     }
 
-    desktopDropdownWrap.addEventListener("mouseenter", function () {
+    desktopDropdown.addEventListener("mouseenter", function () {
       if (closeTimer) clearTimeout(closeTimer);
-      setDropdown(true);
+      setOpen(true);
     });
-
-    desktopDropdownWrap.addEventListener("mouseleave", function () {
+    desktopDropdown.addEventListener("mouseleave", function () {
       closeTimer = setTimeout(function () {
-        setDropdown(false);
+        setOpen(false);
       }, 150);
     });
-
-    if (triggerBtn) {
-      triggerBtn.addEventListener("click", function (e) {
+    if (trigger) {
+      trigger.addEventListener("click", function (e) {
         e.preventDefault();
-        const isOpen = triggerBtn.getAttribute("aria-expanded") === "true";
-        setDropdown(!isOpen);
+        setOpen(trigger.getAttribute("aria-expanded") !== "true");
       });
     }
-
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setDropdown(false);
+      if (e.key === "Escape") setOpen(false);
     });
-
     document.addEventListener("click", function (e) {
-      if (!desktopDropdownWrap.contains(e.target)) {
-        setDropdown(false);
-      }
+      if (!desktopDropdown.contains(e.target)) setOpen(false);
     });
   }
 
-  /* =========================================================================
-     3. MOBILE NAVIGATION DRAWER (<dialog>)
-  ========================================================================= */
+  /* 3. Mobile Navigation Drawer (<dialog>) */
   const drawer = document.getElementById("mobile-nav-drawer");
-  const openDrawerBtn = document.querySelector('[aria-controls="mobile-nav-drawer"]');
-  const closeDrawerBtn = drawer
-    ? drawer.querySelector('[aria-label="Close navigation menu"]')
-    : null;
+  const openBtn = document.querySelector('[aria-controls="mobile-nav-drawer"]');
+  const closeBtn = drawer ? drawer.querySelector("[data-drawer-close]") : null;
 
-  if (drawer && openDrawerBtn) {
+  if (drawer && openBtn) {
     function openDrawer() {
       if (!drawer.open && typeof drawer.showModal === "function") {
         drawer.showModal();
-        openDrawerBtn.setAttribute("aria-expanded", "true");
+        openBtn.setAttribute("aria-expanded", "true");
       }
     }
-
     function closeDrawer() {
-      if (drawer.open) {
-        drawer.close();
-      }
-      openDrawerBtn.setAttribute("aria-expanded", "false");
+      if (drawer.open) drawer.close();
+      openBtn.setAttribute("aria-expanded", "false");
     }
 
-    openDrawerBtn.addEventListener("click", openDrawer);
-    if (closeDrawerBtn) {
-      closeDrawerBtn.addEventListener("click", closeDrawer);
-    }
-
+    openBtn.addEventListener("click", openDrawer);
+    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
     drawer.addEventListener("click", function (e) {
       if (e.target === drawer) closeDrawer();
     });
-
     drawer.addEventListener("close", function () {
-      openDrawerBtn.setAttribute("aria-expanded", "false");
+      openBtn.setAttribute("aria-expanded", "false");
     });
 
-    const mobileSvcBtn = drawer.querySelector("[data-mobile-services-toggle]");
-    const mobileSvcList = drawer.querySelector("[data-mobile-services-list]");
-    if (mobileSvcBtn && mobileSvcList) {
-      mobileSvcBtn.addEventListener("click", function () {
-        const expanded = mobileSvcBtn.getAttribute("aria-expanded") === "true";
-        mobileSvcBtn.setAttribute("aria-expanded", expanded ? "false" : "true");
-        mobileSvcList.hidden = expanded;
-        const icon = mobileSvcBtn.querySelector("svg");
-        if (icon) {
-          icon.style.transform = expanded ? "" : "rotate(180deg)";
-        }
+    const svcToggle = drawer.querySelector("[data-mobile-services-toggle]");
+    const svcList = drawer.querySelector("[data-mobile-services-list]");
+    if (svcToggle && svcList) {
+      svcToggle.addEventListener("click", function () {
+        const isOpen = svcToggle.getAttribute("aria-expanded") === "true";
+        svcToggle.setAttribute("aria-expanded", isOpen ? "false" : "true");
+        svcList.hidden = isOpen;
+        const svg = svcToggle.querySelector("svg");
+        if (svg) svg.style.transform = isOpen ? "" : "rotate(180deg)";
       });
     }
   }
 
-  /* =========================================================================
-     4. SUBTLE SCROLL REVEAL & INTERACTIVE PILLAR TABS
-  ========================================================================= */
-  const pillarTabHost = document.querySelector("[data-pillar-tabs]");
-  if (pillarTabHost) {
-    const pTabs = pillarTabHost.querySelectorAll("[data-pillar-tab]");
-    const pPanels = pillarTabHost.querySelectorAll("[data-pillar-panel]");
-    pTabs.forEach(function (tab) {
+  /* 4. Interactive Pillar Tabs */
+  const pillarHost = document.querySelector("[data-pillar-tabs]");
+  if (pillarHost) {
+    const tabs = pillarHost.querySelectorAll("[data-pillar-tab]");
+    const panels = pillarHost.querySelectorAll("[data-pillar-panel]");
+    tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
-        const idx = tab.getAttribute("data-pillar-tab");
-        pTabs.forEach(function (t) {
-          const active = t === tab;
-          t.setAttribute("aria-selected", active ? "true" : "false");
-          t.className = active
-            ? "px-6 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all bg-white text-[#006B4B] border-b-2 border-[#079E69]"
-            : "px-6 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all text-[#465A53] hover:text-[#092F26]";
+        const id = tab.getAttribute("data-pillar-tab");
+        tabs.forEach(function (t) {
+          t.setAttribute("aria-selected", t === tab ? "true" : "false");
         });
-        pPanels.forEach(function (panel) {
-          const show = panel.getAttribute("data-pillar-panel") === idx;
-          panel.hidden = !show;
+        panels.forEach(function (p) {
+          p.hidden = p.getAttribute("data-pillar-panel") !== id;
         });
       });
     });
   }
 
-  const prefersReducedMotion =
+  /* 5. Smooth Scroll Reveal & Heading Bar Expansion */
+  const reduced =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const revealEls = document.querySelectorAll("[data-reveal]");
 
-  if (!prefersReducedMotion && "IntersectionObserver" in window) {
-    const revealEls = document.querySelectorAll("[data-reveal]");
+  if (!reduced && "IntersectionObserver" in window && revealEls.length > 0) {
     const observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -160,238 +136,213 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
     );
     revealEls.forEach(function (el) {
       el.classList.add("reveal-pending");
       observer.observe(el);
     });
   } else {
-    document.querySelectorAll("[data-reveal]").forEach(function (el) {
+    revealEls.forEach(function (el) {
       el.classList.add("is-revealed");
     });
   }
 
-  /* =========================================================================
-     5. KNOWLEDGE CENTRE CATEGORY FILTERING & SEARCH (HOME + ARCHIVE)
-  ========================================================================= */
+  /* 6. Knowledge Centre Data & Interactive Filtering */
   const KNOWLEDGE_DATA = [
     {
       slug: "venus-and-rahu-in-kaliyuga-philosophy",
       title: "Venus (Sukra) and Rahu in the Philosophy of josiyar.in®",
       category: "Venus and Rahu",
       readingTime: "5 min read",
-      publishedDate: "2026-11-18",
+      date: "2026-11-18",
       featured: true,
       excerpt:
         "How Senthilbalaji.P frames Venus as Guru of Kaliyuga and Rahu as King of Kaliyuga to help seekers balance ambition, harmony, and prosperity.",
       image: "/images/editorial/planetary-philosophy.jpg",
-      imageAlt:
-        "Sculpted gold orbital rings cradling luminous pearl-gold and obsidian-emerald spheres",
+      alt: "Sculpted gold orbital rings cradling pearl-gold and obsidian-emerald spheres",
     },
     {
       slug: "foundations-of-vedic-astrology",
       title: "Foundations of Vedic Astrology: Clarity for Important Decisions",
       category: "Vedic Astrology",
       readingTime: "6 min read",
-      publishedDate: "2026-11-10",
+      date: "2026-11-10",
       excerpt:
-        "How classical Jyotisha principles frame natal charts, planetary periods, and personal reflection without fatalism.",
+        "How spirit-guided Jyotisha readings bring stability, ethical discernment, and clear direction across life’s milestones.",
       image: "/images/editorial/vedic-manuscripts.jpg",
-      imageAlt:
-        "Traditional South Indian palm-leaf manuscripts beside a lit brass oil lamp",
+      alt: "Traditional South Indian palm-leaf manuscripts beside a lit brass oil lamp",
     },
     {
       slug: "siddhar-bogar-heritage-and-palani-tradition",
       title: "Siddhar Bogar, Navapashana & the Sanjeevi Mantra Lineage",
       category: "Siddhar Bogar",
       readingTime: "6 min read",
-      publishedDate: "2026-11-02",
+      date: "2026-11-02",
       excerpt:
         "Exploring the sacred lineage of Siddhar Bogar, the 64,000-herb Palani Murugan Navapashana tradition, and reverence for Sukrachariyar.",
       image: "/images/editorial/siddhar-herbal.jpg",
-      imageAlt:
-        "Carved bronze ritual vessel, sandalwood, turmeric, and dried botanicals on stone",
+      alt: "Carved bronze ritual vessel, sandalwood, turmeric, and dried botanicals on stone",
     },
     {
       slug: "vedic-numerology-names-and-numbers",
       title: "Vedic Numerology: Exploring Name Harmony and Birth Numbers",
       category: "Vedic Numerology",
       readingTime: "4 min read",
-      publishedDate: "2026-10-25",
+      date: "2026-10-25",
       excerpt:
-        "How traditional Vedic numerology relates birth dates and phonetic name patterns to personal and commercial reflection.",
+        "How traditional Vedic numerology relates birth dates and phonetic name patterns to destiny alignment.",
       image: "/images/editorial/vedic-numerology.jpg",
-      imageAlt:
-        "Engraved brass geometric grid tablet and handmade paper on emerald leather",
+      alt: "Engraved brass geometric grid tablet and handmade paper on emerald leather",
     },
     {
       slug: "understanding-planetary-interpretations",
       title: "Understanding Planetary Interpretations Beyond Fear-Based Myths",
       category: "Planetary Interpretations",
       readingTime: "5 min read",
-      publishedDate: "2026-10-18",
+      date: "2026-10-18",
       excerpt:
-        "Why responsible Vedic consultation focuses on balance, awareness, and nuance rather than alarming labels.",
+        "Why ethical Vedic consultation focuses on stability, awareness, and constructive alignment rather than fear.",
       image: "/images/editorial/hero-armillary.jpg",
-      imageAlt: "Antique brass armillary sphere on dark emerald velvet and star charts",
+      alt: "Antique brass armillary sphere on dark emerald velvet and star charts",
     },
     {
       slug: "marriage-compatibility-beyond-scores",
       title: "Marriage Compatibility: Looking Beyond Mechanical Point Scores",
       category: "Marriage Compatibility",
       readingTime: "5 min read",
-      publishedDate: "2026-10-11",
+      date: "2026-10-11",
       excerpt:
-        "Why thoughtful traditional marriage matching examines emotional temperament, communication, and planetary timing—not software totals alone.",
+        "Why thoughtful marriage matching examines temperament, communication, and planetary harmony—not app totals alone.",
       image: "/images/editorial/marriage-harmony.jpg",
-      imageAlt:
-        "Deep emerald silk with gold zari border, lit brass lamps, and jasmine",
+      alt: "Deep emerald silk with gold zari border, lit brass lamps, and jasmine",
     },
     {
       slug: "career-and-business-astrology-timing",
       title: "Career & Business Astrology: Reflecting on Transitions and Timing",
       category: "Career and Business Astrology",
       readingTime: "5 min read",
-      publishedDate: "2026-10-03",
+      date: "2026-10-03",
       excerpt:
-        "How professionals, entrepreneurs, and public figures use traditional astrological perspective alongside strategic planning.",
+        "How leaders, public figures, and entrepreneurs integrate astrological strategy with disciplined execution.",
       image: "/images/editorial/business-wealth.jpg",
-      imageAlt:
-        "Antique brass compass, dividers, and dark emerald jade seal on cream parchment",
+      alt: "Antique brass compass, dividers, and dark emerald jade seal on cream parchment",
     },
     {
       slug: "traditional-gemology-responsible-approach",
       title: "Traditional Gemology: A Measured Approach to Planetary Gemstones",
       category: "Gemology",
       readingTime: "4 min read",
-      publishedDate: "2026-09-24",
+      date: "2026-09-24",
       excerpt:
-        "Why traditional Vedic gemology emphasises individual horoscope suitability before recommending any gemstone.",
+        "Why personalised chart evaluation must precede any gemstone recommendation.",
       image: "/images/editorial/sacred-remedies.jpg",
-      imageAlt:
-        "Natural emerald and yellow sapphire beside rudraksha beads and brass kalasha",
+      alt: "Natural emerald and yellow sapphire beside rudraksha beads and brass kalasha",
     },
     {
       slug: "prasanna-astrology-when-a-question-arises",
       title: "Prasanna Astrology: Seeking Clarity When a Specific Question Arises",
       category: "Prasanna Astrology",
       readingTime: "4 min read",
-      publishedDate: "2026-09-15",
+      date: "2026-09-15",
       excerpt:
-        "An overview of horary Prasanna consultation and why it remains invaluable when birth times are unavailable or decisions are immediate.",
+        "An overview of question-based Prasanna readings when instant clarity is needed or birth time is unknown.",
       image: "/images/editorial/prasanna-oracle.jpg",
-      imageAlt:
-        "White cowrie shells, aged brass bowl, and sandalwood beads on emerald velvet",
+      alt: "White cowrie shells, aged brass bowl, and sandalwood beads on emerald velvet",
     },
     {
       slug: "personalised-traditional-remedies",
-      title: "Traditional Remedies: Simple, Personalised Spiritual Alignment",
+      title: "Traditional Remedies: Scientifically Structured, Spiritually Aligned",
       category: "Traditional Remedies",
       readingTime: "5 min read",
-      publishedDate: "2026-09-06",
+      date: "2026-09-06",
       excerpt:
-        "How josiyar.in® frames traditional mantra disciplines, spiritual habits, and personalised guidance for everyday life.",
+        "How josiyar.in® designs easy-to-follow, personalised remedies rooted in Siddhar Bogar’s sacred wisdom.",
       image: "/images/editorial/health-vitality.jpg",
-      imageAlt: "Brass mortar and pestle, copper vessel, and tulsi leaves on travertine",
+      alt: "Brass mortar and pestle, copper vessel, and tulsi leaves on travertine",
     },
   ];
 
-  // 5a. Homepage Knowledge Preview Tabs
-  const homeKcTabs = document.querySelectorAll(
-    '[aria-label="Filter Knowledge Centre articles by category"] button[role="tab"]'
-  );
-  if (homeKcTabs.length > 0) {
-    const homeContainer = homeKcTabs[0].closest(".space-y-8");
-    const cardsGrid = homeContainer
-      ? homeContainer.querySelector(".lg\\:col-span-7")
-      : null;
+  function articleCardMarkup(a, includeImage) {
+    const imgHtml = includeImage
+      ? '<div class="lux-card-media"><img src="' +
+        a.image +
+        '" alt="' +
+        escapeHtml(a.alt) +
+        '" loading="lazy" /></div>'
+      : "";
+    return (
+      '<article class="lux-card">' +
+      "<div>" +
+      imgHtml +
+      '<div class="lux-card-body">' +
+      '<p style="margin:0 0 0.45rem;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#006b4b;">' +
+      escapeHtml(a.category) +
+      " &bull; " +
+      escapeHtml(a.readingTime) +
+      "</p>" +
+      '<h3 class="lux-card-title"><a href="/knowledge-centre/' +
+      a.slug +
+      '">' +
+      escapeHtml(a.title) +
+      "</a></h3>" +
+      '<p class="lux-card-text">' +
+      escapeHtml(a.excerpt) +
+      "</p></div></div>" +
+      '<div class="lux-card-foot">' +
+      '<span style="font-size:12px;color:#465b54;">' +
+      a.date +
+      "</span>" +
+      '<a href="/knowledge-centre/' +
+      a.slug +
+      '" class="lux-card-link">Read &rarr;</a>' +
+      "</div></article>"
+    );
+  }
 
-    function updateTabAppearance(tabs, activeBtn) {
-      tabs.forEach(function (btn) {
-        const isSelected = btn === activeBtn;
-        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
-        if (isSelected) {
-          btn.className =
-            "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#079E69] text-white shadow-sm";
-        } else {
-          btn.className =
-            "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-white text-[#465A53] border border-[#092F26]/12 hover:border-[#D5AD3F] hover:text-[#092F26]";
-        }
-      });
-    }
-
-    homeKcTabs.forEach(function (tab) {
+  // Homepage Knowledge Tabs
+  const homeKcHost = document.querySelector("[data-home-kc]");
+  if (homeKcHost) {
+    const tabs = homeKcHost.querySelectorAll("button[role='tab']");
+    const grid = homeKcHost.querySelector("[data-home-kc-grid]");
+    tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
-        updateTabAppearance(homeKcTabs, tab);
         const cat = tab.textContent.trim();
-        if (!cardsGrid) return;
-        const items =
+        tabs.forEach(function (t) {
+          t.setAttribute("aria-selected", t === tab ? "true" : "false");
+        });
+        if (!grid) return;
+        const list =
           cat === "All"
             ? KNOWLEDGE_DATA.filter(function (a) {
                 return !a.featured;
-              }).slice(0, 4)
+              }).slice(0, 3)
             : KNOWLEDGE_DATA.filter(function (a) {
                 return a.category === cat;
-              }).slice(0, 4);
-
-        cardsGrid.innerHTML = items
-          .map(function (article) {
-            return (
-              '<article class="card-elevated group flex flex-col justify-between rounded-2xl bg-white border border-[#092F26]/10 hover:border-[#D5AD3F] p-5 sm:p-6">' +
-              "<div>" +
-              '<div class="flex items-center justify-between gap-2 text-[11px] text-[#465A53]">' +
-              '<span class="font-semibold uppercase tracking-[0.12em] text-[#006B4B]">' +
-              article.category +
-              "</span>" +
-              "<span>" +
-              article.readingTime +
-              "</span>" +
-              "</div>" +
-              '<h3 class="mt-2.5 font-serif text-xl font-semibold text-[#092F26] leading-snug group-hover:text-[#006B4B] transition-colors">' +
-              '<a href="/knowledge-centre/' +
-              article.slug +
-              '">' +
-              article.title +
-              "</a></h3>" +
-              '<p class="mt-2.5 text-sm text-[#465A53] leading-relaxed line-clamp-3">' +
-              article.excerpt +
-              "</p></div>" +
-              '<div class="mt-5 pt-3 border-t border-[#092F26]/10 flex items-center justify-between text-xs">' +
-              '<span class="text-[#465A53]">' +
-              article.publishedDate +
-              "</span>" +
-              '<a href="/knowledge-centre/' +
-              article.slug +
-              '" class="inline-flex items-center gap-1 font-semibold text-[#006B4B] group-hover:translate-x-0.5 transition-transform"><span>Read &rarr;</span></a>' +
-              "</div></article>"
-            );
+              }).slice(0, 3);
+        grid.innerHTML = list
+          .map(function (a) {
+            return articleCardMarkup(a, true);
           })
           .join("");
       });
     });
   }
 
-  // 5b. Knowledge Centre Archive Search & Tabs
+  // Archive Page Search & Filter
   const kcSearch = document.getElementById("kc-search");
-  const kcTabs = document.querySelectorAll(
-    '[aria-label="Article Categories"] button[role="tab"]'
-  );
-  if (kcSearch || kcTabs.length > 0) {
-    const archiveRoot = (kcSearch || kcTabs[0]).closest(".space-y-12");
-    const gridWrap = archiveRoot
-      ? archiveRoot.querySelector(".space-y-6 .grid")
-      : null;
-    const countLabel = archiveRoot
-      ? archiveRoot.querySelector(".space-y-6 > div:first-child span")
-      : null;
-    let activeCategory = "All";
+  const kcArchiveHost = document.querySelector("[data-archive-kc]");
+  if (kcArchiveHost) {
+    const tabs = kcArchiveHost.querySelectorAll("button[role='tab']");
+    const grid = kcArchiveHost.querySelector("[data-archive-grid]");
+    const countEl = kcArchiveHost.querySelector("[data-archive-count]");
+    let selectedCat = "All";
 
     function renderArchive() {
       const q = kcSearch ? kcSearch.value.trim().toLowerCase() : "";
       const list = KNOWLEDGE_DATA.filter(function (a) {
-        const catOk = activeCategory === "All" || a.category === activeCategory;
-        if (!catOk) return false;
+        const okCat = selectedCat === "All" || a.category === selectedCat;
+        if (!okCat) return false;
         if (!q) return true;
         return (
           a.title.toLowerCase().includes(q) ||
@@ -399,100 +350,49 @@
           a.category.toLowerCase().includes(q)
         );
       });
-
-      if (countLabel) {
-        countLabel.innerHTML =
+      if (countEl) {
+        countEl.innerHTML =
           "Showing <strong>" +
           list.length +
           "</strong> " +
           (list.length === 1 ? "article" : "articles") +
-          (activeCategory !== "All" ? " in " + activeCategory : "");
+          (selectedCat !== "All" ? " in " + escapeHtml(selectedCat) : "");
       }
-
-      if (!gridWrap) return;
+      if (!grid) return;
       if (list.length === 0) {
-        gridWrap.innerHTML =
-          '<div class="col-span-full rounded-sm bg-white border border-[#092F26]/15 p-12 text-center space-y-3">' +
-          '<p class="font-serif text-2xl text-[#092F26]">No matching articles found.</p>' +
-          '<p class="text-sm text-[#465A53]">Try clearing your search query or selecting another Knowledge Centre category.</p>' +
-          "</div>";
+        grid.innerHTML =
+          '<div class="info-tile" style="grid-column:1/-1;text-align:center;padding:3rem 1.5rem;"><p style="font-family:var(--font-display);font-weight:700;color:#092f26;margin:0;">No matching articles found.</p><p class="lux-card-text">Try clearing your search or choosing another category.</p></div>';
         return;
       }
-
-      gridWrap.innerHTML = list
-        .map(function (article) {
-          return (
-            '<article class="card-elevated group rounded-2xl bg-white border border-[#092F26]/10 hover:border-[#D5AD3F] overflow-hidden flex flex-col justify-between">' +
-            "<div>" +
-            '<div class="relative aspect-[16/10] overflow-hidden">' +
-            '<img src="' +
-            article.image +
-            '" alt="' +
-            article.imageAlt +
-            '" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />' +
-            "</div>" +
-            '<div class="p-6">' +
-            '<div class="flex items-center justify-between gap-2 text-[11px] text-[#465A53]">' +
-            '<span class="font-semibold uppercase tracking-[0.12em] text-[#006B4B]">' +
-            article.category +
-            "</span>" +
-            "<span>" +
-            article.readingTime +
-            "</span></div>" +
-            '<h3 class="mt-3 font-serif text-2xl font-semibold text-[#092F26] group-hover:text-[#006B4B] leading-snug transition-colors">' +
-            '<a href="/knowledge-centre/' +
-            article.slug +
-            '">' +
-            article.title +
-            "</a></h3>" +
-            '<p class="mt-2.5 text-sm text-[#465A53] leading-relaxed">' +
-            article.excerpt +
-            "</p></div></div>" +
-            '<div class="px-6 py-4 border-t border-[#092F26]/10 flex items-center justify-between text-xs">' +
-            '<span class="text-[#465A53]">' +
-            article.publishedDate +
-            "</span>" +
-            '<a href="/knowledge-centre/' +
-            article.slug +
-            '" class="inline-flex items-center gap-1 font-semibold text-[#006B4B]">Read &rarr;</a>' +
-            "</div></article>"
-          );
+      grid.innerHTML = list
+        .map(function (a) {
+          return articleCardMarkup(a, true);
         })
         .join("");
     }
 
-    if (kcSearch) {
-      kcSearch.addEventListener("input", renderArchive);
-    }
-
-    kcTabs.forEach(function (tab) {
+    if (kcSearch) kcSearch.addEventListener("input", renderArchive);
+    tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
-        activeCategory = tab.textContent.trim();
-        kcTabs.forEach(function (btn) {
-          const isSelected = btn === tab;
-          btn.setAttribute("aria-selected", isSelected ? "true" : "false");
-          btn.className = isSelected
-            ? "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#079E69] text-white shadow-sm"
-            : "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#FAF8F1] text-[#465A53] border border-[#092F26]/12 hover:border-[#D5AD3F] hover:text-[#092F26]";
+        selectedCat = tab.textContent.trim();
+        tabs.forEach(function (t) {
+          t.setAttribute("aria-selected", t === tab ? "true" : "false");
         });
         renderArchive();
       });
     });
   }
 
-  /* =========================================================================
-     6. ARTICLE SHARE COPY LINK BUTTON
-  ========================================================================= */
+  /* 7. Copy Article URL Button */
   document.querySelectorAll("[data-copy-article-url]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      const url = window.location.href;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(function () {
-          const label = btn.querySelector("span");
-          if (label) {
-            label.textContent = "Copied";
+        navigator.clipboard.writeText(window.location.href).then(function () {
+          const span = btn.querySelector("span");
+          if (span) {
+            span.textContent = "Copied!";
             setTimeout(function () {
-              label.textContent = "Copy Link";
+              span.textContent = "Copy Link";
             }, 2200);
           }
         });
@@ -500,9 +400,7 @@
     });
   });
 
-  /* =========================================================================
-     7. 5-STEP WHATSAPP BOOKING WIZARD (book.html)
-  ========================================================================= */
+  /* 8. 5-Step WhatsApp Booking Wizard (book.html) */
   const bookingHost = document.getElementById("booking-wizard-host");
   if (bookingHost) {
     const params = new URLSearchParams(window.location.search);
@@ -521,22 +419,19 @@
       "Health Astrology",
       "Other Enquiry",
     ];
-
     const METHODS = [
       "Online Consultation",
       "Phone Consultation",
       "WhatsApp Consultation",
       "In-Person Consultation (subject to availability)",
     ];
-
-    const TIME_SLOTS = [
+    const SLOTS = [
       "Morning (09:00 AM – 12:00 PM IST)",
       "Afternoon (12:00 PM – 03:30 PM IST)",
       "Evening (04:00 PM – 07:30 PM IST)",
       "Late Evening / International Time Zone (Coordinate on WhatsApp)",
     ];
-
-    const STEP_TITLES = [
+    const TITLES = [
       "Personal Information",
       "Select Consultation",
       "Appointment Preferences",
@@ -545,8 +440,7 @@
     ];
 
     const todayStr = new Date().toISOString().split("T")[0];
-    let currentStep = 1;
-
+    let step = 1;
     const state = {
       fullName: "",
       whatsappNumber: "",
@@ -566,15 +460,7 @@
       whatsappConsent: false,
     };
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatWhatsAppMessage() {
+    function formatMsg() {
       const lines = [
         "NEW CONSULTATION BOOKING – JOSIYAR.IN®",
         "",
@@ -607,117 +493,104 @@
         "Additional Information:",
         state.additionalInfo.trim() || "None",
         "",
-        "Source: josiyar.in®",
+        "Source: josiyar.in® (Senthilbalaji.P)",
         "",
         "Please review this appointment request and confirm availability."
       );
       return lines.join("\n");
     }
 
-    function validateStep(stepNum) {
-      if (stepNum === 1) {
+    function validate(n) {
+      if (n === 1) {
         if (!state.fullName.trim()) return "Please enter your full name.";
         if (!state.whatsappNumber.trim() || state.whatsappNumber.trim().length < 7)
           return "Please enter a valid WhatsApp number with country code.";
-        if (
-          state.email.trim() &&
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())
-        )
+        if (state.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim()))
           return "Please enter a valid email address or leave it blank.";
         if (!state.country.trim()) return "Please enter your country.";
         if (!state.city.trim()) return "Please enter your city.";
       }
-      if (stepNum === 2) {
+      if (n === 2) {
         if (!state.category) return "Please select a consultation category.";
         if (!state.method) return "Please choose a consultation method.";
       }
-      if (stepNum === 3) {
-        if (!state.preferredDate) return "Please choose a preferred appointment date.";
+      if (n === 3) {
+        if (!state.preferredDate) return "Please choose a preferred date.";
         if (!state.preferredTime) return "Please choose a preferred time window.";
       }
-      if (stepNum === 4) {
-        if (!state.dateOfBirth) return "Please provide your date of birth.";
+      if (n === 4) {
+        if (!state.dateOfBirth) return "Please enter your date of birth.";
         if (!state.placeOfBirth.trim()) return "Please enter your place of birth.";
-        if (!state.question.trim())
-          return "Please briefly describe your specific question or concern.";
+        if (!state.question.trim()) return "Please describe your question or concern.";
       }
-      if (stepNum === 5) {
-        if (!state.whatsappConsent)
-          return "Please confirm your consent to share these booking details through WhatsApp.";
+      if (n === 5 && !state.whatsappConsent) {
+        return "Please confirm consent to share your details via WhatsApp.";
       }
       return null;
     }
 
-    function renderWizard(errorMsg, submittedHref) {
-      const progressHtml = STEP_TITLES.map(function (title, idx) {
-        const sId = idx + 1;
-        const isCurrent = sId === currentStep;
-        const isDone = sId < currentStep;
-        const badgeCls = isCurrent
-          ? "bg-[#079E69] text-white shadow-sm"
-          : isDone
-          ? "bg-[#006B4B] text-white"
-          : "bg-white text-[#465A53] border border-[#092F26]/15";
-        const textCls = isCurrent
-          ? "text-[#006B4B] font-semibold"
-          : isDone
-          ? "text-[#092F26]"
-          : "text-[#465A53]";
-        const lineCls = isDone ? "bg-[#079E69]" : "bg-[#092F26]/10";
-
+    function render(err, waHref) {
+      const progress = TITLES.map(function (t, i) {
+        const s = i + 1;
+        const active = s === step;
+        const done = s < step;
+        const bg = active ? "#079e69" : done ? "#006b4b" : "#ffffff";
+        const fg = active || done ? "#ffffff" : "#465b54";
+        const bd = active || done ? "#006b4b" : "rgba(9,47,38,0.18)";
         return (
-          '<li ' +
-          (isCurrent ? 'aria-current="step" ' : "") +
-          'class="flex flex-col items-start gap-1.5">' +
-          '<div class="flex items-center gap-2 w-full">' +
-          '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ' +
-          badgeCls +
-          '">' +
-          (isDone ? "✓" : sId) +
+          '<li style="display:flex;flex-direction:column;gap:6px;"' +
+          (active ? ' aria-current="step"' : "") +
+          ">" +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<span style="width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:11px;font-weight:700;background:' +
+          bg +
+          ";color:" +
+          fg +
+          ";border:1.5px solid " +
+          bd +
+          ';flex-shrink:0;">' +
+          (done ? "✓" : s) +
           "</span>" +
-          '<div class="h-px flex-1 hidden sm:block ' +
-          lineCls +
-          '"></div></div>' +
-          '<span class="text-[11px] leading-tight hidden md:block ' +
-          textCls +
-          '">' +
-          title +
+          '<span style="height:2px;flex:1;background:' +
+          (done ? "#079e69" : "rgba(9,47,38,0.1)") +
+          ';"></span></div>' +
+          '<span style="font-size:11px;font-weight:' +
+          (active ? "700" : "500") +
+          ";color:" +
+          (active ? "#006b4b" : "#465b54") +
+          ';">' +
+          t +
           "</span></li>"
         );
       }).join("");
 
-      let bodyHtml = "";
-      if (currentStep === 1) {
-        bodyHtml =
-          '<div class="space-y-6">' +
-          '<div><h2 tabindex="-1" class="font-serif text-2xl sm:text-3xl font-semibold text-[#092F26] focus:outline-none">Step 01 — Personal Information</h2>' +
-          '<p class="mt-1.5 text-sm text-[#465A53]">Enter your contact and location details so appointment coordination can account for your time zone.</p></div>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">' +
-          '<div class="sm:col-span-2"><label for="bk-fullName" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Full Name <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-fullName" data-field="fullName" type="text" autocomplete="name" required value="' +
+      let fields = "";
+      if (step === 1) {
+        fields =
+          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 01 — Personal Information</h2>' +
+          '<p class="text-muted mt-1 mb-3">Enter your contact details and location for time-zone coordination.</p>' +
+          '<div class="grid-2">' +
+          '<div style="grid-column:1/-1;"><label class="field-label" for="bk-name">Full Name *</label><input id="bk-name" data-f="fullName" class="field-input" type="text" autocomplete="name" required value="' +
           escapeHtml(state.fullName) +
-          '" placeholder="Enter your full name" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-whatsapp" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">WhatsApp Number <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-whatsapp" data-field="whatsappNumber" type="tel" autocomplete="tel" inputmode="tel" required value="' +
+          '" placeholder="Enter your full name" /></div>' +
+          '<div><label class="field-label" for="bk-wa">WhatsApp Number *</label><input id="bk-wa" data-f="whatsappNumber" class="field-input" type="tel" autocomplete="tel" required value="' +
           escapeHtml(state.whatsappNumber) +
-          '" placeholder="e.g. +91 98765 43210" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" />' +
-          '<p class="mt-1 text-xs text-[#465A53]">Include country code for international enquiries.</p></div>' +
-          '<div><label for="bk-email" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Email Address <span class="font-normal text-[#465A53]">(Optional)</span></label>' +
-          '<input id="bk-email" data-field="email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" value="' +
+          '" placeholder="+91 98765 43210" /></div>' +
+          '<div><label class="field-label" for="bk-email">Email Address (Optional)</label><input id="bk-email" data-f="email" class="field-input" type="email" autocomplete="email" value="' +
           escapeHtml(state.email) +
-          '" placeholder="you@example.com" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-country" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Country <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-country" data-field="country" type="text" autocomplete="country-name" required value="' +
+          '" placeholder="you@example.com" /></div>' +
+          '<div><label class="field-label" for="bk-country">Country *</label><input id="bk-country" data-f="country" class="field-input" type="text" autocomplete="country-name" required value="' +
           escapeHtml(state.country) +
-          '" placeholder="e.g. India, United Kingdom, UAE" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-city" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">City <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-city" data-field="city" type="text" autocomplete="address-level2" required value="' +
+          '" placeholder="e.g. India, UK, UAE" /></div>' +
+          '<div><label class="field-label" for="bk-city">City *</label><input id="bk-city" data-f="city" class="field-input" type="text" required value="' +
           escapeHtml(state.city) +
-          '" placeholder="e.g. Chennai, London, Singapore" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          "</div></div>";
-      } else if (currentStep === 2) {
-        const catOptions =
-          '<option value="">— Select a consultation category —</option>' +
+          '" placeholder="e.g. Chennai, London, Singapore" /></div></div>';
+      } else if (step === 2) {
+        fields =
+          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 02 — Select Consultation</h2>' +
+          '<p class="text-muted mt-1 mb-3">Choose your consultation discipline and preferred communication mode.</p>' +
+          '<div class="space-y-4">' +
+          '<div><label class="field-label" for="bk-cat">Consultation Category *</label><select id="bk-cat" data-f="category" class="field-input" required><option value="">— Select category —</option>' +
           CATEGORIES.map(function (c) {
             return (
               '<option value="' +
@@ -728,358 +601,262 @@
               escapeHtml(c) +
               "</option>"
             );
-          }).join("");
-        const methodRadios = METHODS.map(function (m) {
-          const sel = state.method === m;
-          return (
-            '<label class="flex items-start gap-3 rounded-sm border p-4 cursor-pointer min-h-[56px] transition-colors ' +
-            (sel
-              ? "border-[#006B4B] bg-[#006B4B]/5 ring-1 ring-[#006B4B]"
-              : "border-[#092F26]/20 hover:border-[#D5AD3F]") +
-            '">' +
-            '<input type="radio" name="method" data-field="method" value="' +
-            escapeHtml(m) +
-            '"' +
-            (sel ? " checked" : "") +
-            ' class="mt-0.5 h-4 w-4 accent-[#006B4B]" />' +
-            '<span class="text-sm font-medium text-[#092F26]">' +
-            escapeHtml(m) +
-            "</span></label>"
-          );
-        }).join("");
-
-        bodyHtml =
-          '<div class="space-y-6">' +
-          '<div><h2 tabindex="-1" class="font-serif text-2xl sm:text-3xl font-semibold text-[#092F26] focus:outline-none">Step 02 — Select Consultation</h2>' +
-          '<p class="mt-1.5 text-sm text-[#465A53]">Choose your consultation area and preferred mode of communication.</p></div>' +
-          '<div><label for="bk-category" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Consultation Category <span class="text-[#b91c1c]">*</span></label>' +
-          '<select id="bk-category" data-field="category" required class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]">' +
-          catOptions +
+          }).join("") +
           "</select></div>" +
-          '<fieldset><legend class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-3">Preferred Consultation Method <span class="text-[#b91c1c]">*</span></legend>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-          methodRadios +
-          "</div></fieldset></div>";
-      } else if (currentStep === 3) {
-        const slotOptions =
-          '<option value="">— Select preferred time window —</option>' +
-          TIME_SLOTS.map(function (t) {
+          '<fieldset style="border:0;padding:0;margin:0;"><legend class="field-label">Preferred Consultation Method *</legend><div class="grid-2">' +
+          METHODS.map(function (m) {
+            const sel = state.method === m;
             return (
-              '<option value="' +
-              escapeHtml(t) +
+              '<label style="display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:12px;border:1.5px solid ' +
+              (sel ? "#079e69" : "rgba(9,47,38,0.16)") +
+              ";background:" +
+              (sel ? "#eef8f4" : "#ffffff") +
+              ';cursor:pointer;font-size:14px;font-weight:600;color:#092f26;">' +
+              '<input type="radio" name="method" data-f="method" value="' +
+              escapeHtml(m) +
               '"' +
-              (state.preferredTime === t ? " selected" : "") +
-              ">" +
-              escapeHtml(t) +
-              "</option>"
+              (sel ? " checked" : "") +
+              ' style="margin-top:3px;accent-color:#079e69;" />' +
+              "<span>" +
+              escapeHtml(m) +
+              "</span></label>"
             );
-          }).join("");
-
-        bodyHtml =
-          '<div class="space-y-6">' +
-          '<div><h2 tabindex="-1" class="font-serif text-2xl sm:text-3xl font-semibold text-[#092F26] focus:outline-none">Step 03 — Appointment Preferences</h2>' +
-          '<p class="mt-1.5 text-sm text-[#465A53]">Select your preferred date and time window. Confirmation remains subject to schedule availability.</p></div>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">' +
-          '<div><label for="bk-date" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Preferred Date <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-date" data-field="preferredDate" type="date" min="' +
+          }).join("") +
+          "</div></fieldset></div>";
+      } else if (step === 3) {
+        fields =
+          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 03 — Appointment Preferences</h2>' +
+          '<p class="text-muted mt-1 mb-3">Choose a preferred date and time window (subject to availability).</p>' +
+          '<div class="grid-2">' +
+          '<div><label class="field-label" for="bk-date">Preferred Date *</label><input id="bk-date" data-f="preferredDate" class="field-input" type="date" min="' +
           todayStr +
           '" required value="' +
           escapeHtml(state.preferredDate) +
-          '" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-time" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Preferred Time <span class="text-[#b91c1c]">*</span></label>' +
-          '<select id="bk-time" data-field="preferredTime" required class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]">' +
-          slotOptions +
-          "</select></div></div>" +
-          '<div class="rounded-sm bg-[#FAF8F1] border border-[#D5AD3F]/30 p-4 text-xs sm:text-sm text-[#465A53]">International clients outside India Standard Time (IST) may select the international time zone option and note their preferred local hours in Step 04.</div>' +
-          "</div>";
-      } else if (currentStep === 4) {
-        bodyHtml =
-          '<div class="space-y-6">' +
-          '<div><h2 tabindex="-1" class="font-serif text-2xl sm:text-3xl font-semibold text-[#092F26] focus:outline-none">Step 04 — Birth Details &amp; Questions</h2>' +
-          '<p class="mt-1.5 text-sm text-[#465A53]">Accurate birth details support horoscope interpretation. If your exact birth time is unknown, leave Time of Birth blank—Prasanna or numerology context can still be discussed.</p></div>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">' +
-          '<div><label for="bk-dob" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Date of Birth <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-dob" data-field="dateOfBirth" type="date" autocomplete="bday" required value="' +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-slot">Preferred Time *</label><select id="bk-slot" data-f="preferredTime" class="field-input" required><option value="">— Select time window —</option>' +
+          SLOTS.map(function (sl) {
+            return (
+              '<option value="' +
+              escapeHtml(sl) +
+              '"' +
+              (state.preferredTime === sl ? " selected" : "") +
+              ">" +
+              escapeHtml(sl) +
+              "</option>"
+            );
+          }).join("") +
+          "</select></div></div>";
+      } else if (step === 4) {
+        fields =
+          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 04 — Birth Details &amp; Questions</h2>' +
+          '<p class="text-muted mt-1 mb-3">If your exact birth time is unknown, leave it blank—Prasanna or numerology context can still be discussed.</p>' +
+          '<div class="grid-2">' +
+          '<div><label class="field-label" for="bk-dob">Date of Birth *</label><input id="bk-dob" data-f="dateOfBirth" class="field-input" type="date" required value="' +
           escapeHtml(state.dateOfBirth) +
-          '" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-tob" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Time of Birth <span class="font-normal text-[#465A53]">(Optional)</span></label>' +
-          '<input id="bk-tob" data-field="timeOfBirth" type="time" value="' +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-tob">Time of Birth (Optional)</label><input id="bk-tob" data-f="timeOfBirth" class="field-input" type="time" value="' +
           escapeHtml(state.timeOfBirth) +
-          '" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-pob" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Place of Birth <span class="text-[#b91c1c]">*</span></label>' +
-          '<input id="bk-pob" data-field="placeOfBirth" type="text" required value="' +
+          '" /></div>' +
+          '<div><label class="field-label" for="bk-pob">Place of Birth *</label><input id="bk-pob" data-f="placeOfBirth" class="field-input" type="text" required value="' +
           escapeHtml(state.placeOfBirth) +
-          '" placeholder="City, State / Country" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]" /></div>' +
-          '<div><label for="bk-gender" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Gender <span class="font-normal text-[#465A53]">(Optional)</span></label>' +
-          '<select id="bk-gender" data-field="gender" class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 min-h-[48px] text-[#0F241E]">' +
-          '<option value="">Prefer not to say / Optional</option>' +
-          '<option value="Male"' +
+          '" placeholder="City, State / Country" /></div>' +
+          '<div><label class="field-label" for="bk-gender">Gender (Optional)</label><select id="bk-gender" data-f="gender" class="field-input"><option value="">Optional</option><option value="Male"' +
           (state.gender === "Male" ? " selected" : "") +
-          ">Male</option>" +
-          '<option value="Female"' +
+          '>Male</option><option value="Female"' +
           (state.gender === "Female" ? " selected" : "") +
-          ">Female</option>" +
-          '<option value="Other"' +
+          '>Female</option><option value="Other"' +
           (state.gender === "Other" ? " selected" : "") +
           ">Other</option></select></div>" +
-          '<div class="sm:col-span-2"><label for="bk-question" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Specific Question or Concern <span class="text-[#b91c1c]">*</span></label>' +
-          '<textarea id="bk-question" data-field="question" rows="4" required placeholder="Briefly share the focus of your consultation (e.g., marriage compatibility, business decision, career transition, or a specific question)." class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 text-[#0F241E]">' +
+          '<div style="grid-column:1/-1;"><label class="field-label" for="bk-q">Specific Question or Concern *</label><textarea id="bk-q" data-f="question" rows="4" class="field-input" required placeholder="Briefly share what you would like to discuss.">' +
           escapeHtml(state.question) +
           "</textarea></div>" +
-          '<div class="sm:col-span-2"><label for="bk-additional" class="block text-xs font-semibold uppercase tracking-[0.12em] text-[#092F26] mb-1.5">Additional Information <span class="font-normal text-[#465A53]">(Optional)</span></label>' +
-          '<textarea id="bk-additional" data-field="additionalInfo" rows="2" placeholder="Optional partner birth details for matching, preferred local time zone, or context." class="form-field-input w-full rounded-sm border border-[#092F26]/25 bg-[#FAF8F1]/60 px-4 py-3 text-[#0F241E]">' +
+          '<div style="grid-column:1/-1;"><label class="field-label" for="bk-add">Additional Information (Optional)</label><textarea id="bk-add" data-f="additionalInfo" rows="2" class="field-input" placeholder="Partner birth details, time zone notes, etc.">' +
           escapeHtml(state.additionalInfo) +
-          "</textarea></div>" +
-          "</div></div>";
+          "</textarea></div></div>";
       } else {
-        const handoffBox = submittedHref
-          ? '<div class="rounded-sm border border-[#079E69]/40 bg-[#079E69]/10 p-5 space-y-3">' +
-            '<div class="text-[#006B4B] font-semibold text-sm">WhatsApp Booking Message Prepared — Complete Sending in WhatsApp</div>' +
-            '<p class="text-xs sm:text-sm text-[#0F241E]">If WhatsApp did not open automatically, use the direct button below or copy the formatted message to send to ' +
+        const handoff = waHref
+          ? '<div class="info-tile info-tile-mint mt-4"><p style="margin:0;font-weight:700;color:#006b4b;">WhatsApp Booking Message Prepared!</p><p class="lux-card-text">Please send the message inside WhatsApp (' +
             WHATSAPP_DISPLAY +
-            ". Your appointment is confirmed only once acknowledged by our team.</p>" +
-            '<div class="flex flex-wrap gap-3 pt-1">' +
-            '<a href="' +
-            submittedHref +
-            '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-sm bg-[#006B4B] hover:bg-[#092F26] text-white px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em]">Open WhatsApp Now</a>' +
-            '<button type="button" id="bk-copy-msg" class="inline-flex items-center gap-2 rounded-sm border border-[#092F26]/25 bg-white hover:bg-[#FAF8F1] text-[#092F26] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em]">Copy Booking Message</button>' +
-            "</div></div>"
+            '). Confirmation is separate and subject to availability.</p><div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;"><a class="btn-primary btn-sm" href="' +
+            waHref +
+            '" target="_blank" rel="noopener noreferrer">Open WhatsApp Now</a><button type="button" id="bk-copy" class="btn-secondary btn-sm">Copy Booking Message</button></div></div>'
           : "";
 
-        bodyHtml =
-          '<div class="space-y-6">' +
-          '<div><h2 tabindex="-1" class="font-serif text-2xl sm:text-3xl font-semibold text-[#092F26] focus:outline-none">Step 05 — Review &amp; Submit via WhatsApp</h2>' +
-          '<p class="mt-1.5 text-sm text-[#465A53]">Review your consultation summary carefully before opening WhatsApp to send your request to ' +
+        fields =
+          '<h2 tabindex="-1" class="lux-heading" style="margin-top:0;">Step 05 — Review &amp; Submit</h2>' +
+          '<p class="text-muted mt-1 mb-3">Confirm your details before opening WhatsApp (' +
           WHATSAPP_DISPLAY +
-          ".</p></div>" +
-          '<div class="rounded-sm bg-[#FAF8F1] border border-[#D5AD3F]/40 p-5 sm:p-6"><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">' +
-          '<div><span class="text-[11px] uppercase tracking-[0.14em] text-[#465A53] block">Personal Details</span>' +
-          '<p class="font-medium text-[#092F26] mt-0.5">' +
+          ").</p>" +
+          '<div class="info-tile" style="background:#faf8f1;"><div class="grid-2" style="font-size:14px;">' +
+          '<div><strong style="color:#006b4b;">Personal Details</strong><p style="margin:4px 0 0;">' +
           escapeHtml(state.fullName) +
-          '</p><p class="text-[#465A53]">' +
+          "<br/>" +
           escapeHtml(state.whatsappNumber) +
-          "</p>" +
-          (state.email
-            ? '<p class="text-[#465A53]">' + escapeHtml(state.email) + "</p>"
-            : "") +
-          '<p class="text-[#465A53]">' +
-          escapeHtml(state.city) +
-          ", " +
-          escapeHtml(state.country) +
+          (state.email ? "<br/>" + escapeHtml(state.email) : "") +
+          "<br/>" +
+          escapeHtml(state.city + ", " + state.country) +
           "</p></div>" +
-          '<div><span class="text-[11px] uppercase tracking-[0.14em] text-[#465A53] block">Consultation Request</span>' +
-          '<p class="font-medium text-[#006B4B] mt-0.5">' +
+          '<div><strong style="color:#006b4b;">Consultation</strong><p style="margin:4px 0 0;">' +
           escapeHtml(state.category) +
-          '</p><p class="text-[#092F26]">' +
+          "<br/>" +
           escapeHtml(state.method) +
-          '</p><p class="text-[#465A53]">' +
-          escapeHtml(state.preferredDate) +
-          " • " +
-          escapeHtml(state.preferredTime) +
+          "<br/>" +
+          escapeHtml(state.preferredDate + " • " + state.preferredTime) +
           "</p></div>" +
-          '<div><span class="text-[11px] uppercase tracking-[0.14em] text-[#465A53] block">Birth Information</span>' +
-          '<p class="text-[#092F26] mt-0.5">DOB: ' +
+          '<div><strong style="color:#006b4b;">Birth Details</strong><p style="margin:4px 0 0;">DOB: ' +
           escapeHtml(state.dateOfBirth) +
-          '</p><p class="text-[#465A53]">Time: ' +
+          "<br/>Time: " +
           escapeHtml(state.timeOfBirth || "Not provided") +
-          '</p><p class="text-[#465A53]">Place: ' +
+          "<br/>Place: " +
           escapeHtml(state.placeOfBirth) +
-          "</p>" +
-          (state.gender
-            ? '<p class="text-[#465A53]">Gender: ' +
-              escapeHtml(state.gender) +
-              "</p>"
-            : "") +
-          "</div>" +
-          '<div><span class="text-[11px] uppercase tracking-[0.14em] text-[#465A53] block">Consultation Question</span>' +
-          '<p class="text-[#092F26] mt-0.5 whitespace-pre-line">' +
+          "</p></div>" +
+          '<div><strong style="color:#006b4b;">Question</strong><p style="margin:4px 0 0;">' +
           escapeHtml(state.question) +
-          "</p>" +
-          (state.additionalInfo
-            ? '<p class="text-xs text-[#465A53] mt-2">Note: ' +
-              escapeHtml(state.additionalInfo) +
-              "</p>"
-            : "") +
-          "</div></div></div>" +
-          '<div class="space-y-4">' +
-          '<label class="flex items-start gap-3 rounded-sm border border-[#092F26]/20 bg-white p-4 cursor-pointer">' +
-          '<input type="checkbox" data-field="whatsappConsent"' +
+          "</p></div></div></div>" +
+          '<label style="display:flex;align-items:flex-start;gap:10px;margin-top:1.25rem;padding:1rem;border-radius:12px;border:1px solid rgba(9,47,38,0.16);background:#fff;font-size:13.5px;color:#0c261f;cursor:pointer;">' +
+          '<input type="checkbox" data-f="whatsappConsent"' +
           (state.whatsappConsent ? " checked" : "") +
-          ' class="mt-1 h-4 w-4 accent-[#006B4B] shrink-0" />' +
-          '<span class="text-xs sm:text-sm text-[#0F241E] leading-relaxed">I consent to share the submitted consultation and birth details directly through WhatsApp with <strong>josiyar.in®</strong> (' +
+          ' style="margin-top:3px;accent-color:#079e69;" />' +
+          "<span>I consent to share these details via WhatsApp with <strong>josiyar.in®</strong> (" +
           WHATSAPP_DISPLAY +
-          '). I understand that my data is formatted locally in my browser, is not stored publicly, and that clicking &ldquo;Confirm Booking&rdquo; opens WhatsApp where I must send the message.</span></label>' +
-          '<div class="rounded-sm bg-[#092F26]/5 border border-[#092F26]/15 px-4 py-3 text-xs sm:text-sm text-[#092F26]">' +
-          "<strong>Important Confirmation Notice:</strong> Opening WhatsApp does not automatically confirm your appointment. Please press send inside WhatsApp; our coordination desk will review your request and confirm your consultation slot separately, subject to availability.</div>" +
-          "</div>" +
-          handoffBox +
-          "</div>";
+          "). I understand opening WhatsApp does not automatically confirm an appointment—confirmation is subject to availability.</span></label>" +
+          handoff;
       }
 
-      const prevBtn =
-        currentStep > 1
-          ? '<button type="button" id="bk-prev" class="inline-flex items-center justify-center gap-2 rounded-sm border border-[#092F26]/25 bg-white hover:bg-[#FAF8F1] text-[#092F26] px-5 py-3 min-h-[48px] text-xs font-semibold uppercase tracking-[0.14em]">&larr; Previous Step</button>'
-          : '<div class="text-xs text-[#465A53]">Confidential WhatsApp Coordination</div>';
-
-      const nextOrSubmitBtn =
-        currentStep < 5
-          ? '<button type="button" id="bk-next" class="btn-shine inline-flex items-center justify-center gap-2 rounded-full bg-[#079E69] hover:bg-[#006B4B] text-white px-7 py-3 min-h-[48px] text-xs font-semibold uppercase tracking-[0.14em] shadow-sm">Continue to Step 0' +
-            (currentStep + 1) +
-            " &rarr;</button>"
-          : '<button type="submit" class="btn-shine inline-flex items-center justify-center gap-2.5 rounded-full bg-[#079E69] hover:bg-[#006B4B] text-white px-8 py-3.5 min-h-[50px] text-xs font-semibold uppercase tracking-[0.16em] shadow-md">Confirm Booking</button>';
-
       bookingHost.innerHTML =
-        '<div class="rounded-2xl bg-[#FFFFFF] border border-[#D5AD3F]/45 shadow-[0_20px_56px_rgba(9,47,38,0.08)] overflow-hidden">' +
-        '<nav aria-label="Booking Progress" class="bg-gradient-to-r from-[#FAF8F1] to-[#F2F8F5] px-4 sm:px-8 py-5 border-b border-[#D5AD3F]/35">' +
-        '<ol class="grid grid-cols-5 gap-2 sm:gap-4">' +
-        progressHtml +
-        "</ol>" +
-        '<p class="mt-3 text-xs text-[#006B4B] md:hidden font-semibold tracking-wide">Step ' +
-        currentStep +
-        " of 5 — " +
-        STEP_TITLES[currentStep - 1] +
-        "</p></nav>" +
-        '<form id="bk-form" novalidate class="p-5 sm:p-8 lg:p-10">' +
-        (errorMsg
-          ? '<div role="alert" class="mb-6 rounded-sm border border-[#b91c1c]/30 bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">' +
-            escapeHtml(errorMsg) +
+        '<div class="form-card" style="padding:0;overflow:hidden;">' +
+        '<nav aria-label="Booking Steps" style="padding:1.25rem 1.5rem;background:linear-gradient(90deg,#faf8f1,#eef8f4);border-bottom:1px solid rgba(213,173,63,0.35);">' +
+        '<ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem;">' +
+        progress +
+        "</ol></nav>" +
+        '<form id="bk-form" novalidate style="padding:clamp(1.35rem,3.5vw,2.5rem);">' +
+        (err
+          ? '<div role="alert" style="margin-bottom:1.25rem;padding:0.85rem 1rem;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:14px;font-weight:600;">' +
+            escapeHtml(err) +
             "</div>"
           : "") +
-        bodyHtml +
-        '<div class="mt-8 pt-6 border-t border-[#092F26]/10 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">' +
-        prevBtn +
-        nextOrSubmitBtn +
+        fields +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(9,47,38,0.1);">' +
+        (step > 1
+          ? '<button type="button" id="bk-prev" class="btn-secondary btn-sm">&larr; Previous Step</button>'
+          : '<span style="font-size:12.5px;color:#465b54;">Confidential WhatsApp Coordination</span>') +
+        (step < 5
+          ? '<button type="button" id="bk-next" class="btn-primary">Continue to Step 0' +
+            (step + 1) +
+            " &rarr;</button>"
+          : '<button type="submit" class="btn-primary">Confirm Booking</button>') +
         "</div></form></div>";
 
-      // Wire field bindings
-      bookingHost.querySelectorAll("[data-field]").forEach(function (el) {
-        const key = el.getAttribute("data-field");
-        const evtName =
+      bookingHost.querySelectorAll("[data-f]").forEach(function (el) {
+        const key = el.getAttribute("data-f");
+        const evt =
           el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT"
             ? "change"
             : "input";
-        el.addEventListener(evtName, function () {
-          if (el.type === "checkbox") {
-            state[key] = Boolean(el.checked);
-          } else {
+        el.addEventListener(evt, function () {
+          if (el.type === "checkbox") state[key] = Boolean(el.checked);
+          else {
             state[key] = el.value;
-            if (el.type === "radio") {
-              renderWizard(null, null);
-            }
+            if (el.type === "radio") render(null, null);
           }
         });
       });
 
-      const prevEl = document.getElementById("bk-prev");
-      if (prevEl) {
-        prevEl.addEventListener("click", function () {
-          currentStep = Math.max(1, currentStep - 1);
-          renderWizard(null, null);
+      const prevBtn = document.getElementById("bk-prev");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+          step = Math.max(1, step - 1);
+          render(null, null);
           const h = bookingHost.querySelector("h2");
           if (h) h.focus();
         });
       }
 
-      const nextEl = document.getElementById("bk-next");
-      if (nextEl) {
-        nextEl.addEventListener("click", function () {
-          const err = validateStep(currentStep);
-          if (err) {
-            renderWizard(err, null);
-            return;
-          }
-          currentStep = Math.min(5, currentStep + 1);
-          renderWizard(null, null);
+      const nextBtn = document.getElementById("bk-next");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          const eMsg = validate(step);
+          if (eMsg) return render(eMsg, null);
+          step = Math.min(5, step + 1);
+          render(null, null);
           const h = bookingHost.querySelector("h2");
           if (h) h.focus();
         });
       }
 
-      const copyBtn = document.getElementById("bk-copy-msg");
+      const copyBtn = document.getElementById("bk-copy");
       if (copyBtn) {
         copyBtn.addEventListener("click", function () {
           if (navigator.clipboard) {
-            navigator.clipboard.writeText(formatWhatsAppMessage()).then(function () {
+            navigator.clipboard.writeText(formatMsg()).then(function () {
               copyBtn.textContent = "Copied!";
-              setTimeout(function () {
-                copyBtn.textContent = "Copy Booking Message";
-              }, 2200);
             });
           }
         });
       }
 
-      const formEl = document.getElementById("bk-form");
-      if (formEl) {
-        formEl.addEventListener("submit", function (e) {
+      const form = document.getElementById("bk-form");
+      if (form) {
+        form.addEventListener("submit", function (e) {
           e.preventDefault();
           for (let i = 1; i <= 5; i += 1) {
-            const err = validateStep(i);
-            if (err) {
-              currentStep = i;
-              renderWizard(err, null);
-              return;
+            const eMsg = validate(i);
+            if (eMsg) {
+              step = i;
+              return render(eMsg, null);
             }
           }
-          const href = buildWhatsAppUrl(formatWhatsAppMessage());
-          renderWizard(null, href);
+          const href = buildWhatsAppUrl(formatMsg());
+          render(null, href);
           window.open(href, "_blank", "noopener,noreferrer");
         });
       }
     }
 
-    renderWizard(null, null);
+    render(null, null);
   }
 
-  /* =========================================================================
-     8. CONTACT ENQUIRY FORM (contact.html)
-  ========================================================================= */
-  const contactForm = document.getElementById("contact-enquiry-form");
-  if (contactForm) {
-    let selectedEnquiryType = "General Consultation Enquiry";
-    const typeButtons = contactForm.querySelectorAll("[data-enquiry-type]");
-    const alertBox = contactForm.querySelector("[data-contact-error]");
-    const resultBox = contactForm.querySelector("[data-contact-result]");
+  /* 9. Contact Enquiry Form (contact.html) */
+  const ctForm = document.getElementById("contact-enquiry-form");
+  if (ctForm) {
+    let type = "General Consultation Enquiry";
+    const typeBtns = ctForm.querySelectorAll("[data-enquiry-type]");
+    const errBox = ctForm.querySelector("[data-contact-error]");
+    const resBox = ctForm.querySelector("[data-contact-result]");
 
-    typeButtons.forEach(function (btn) {
+    typeBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
-        selectedEnquiryType = btn.getAttribute("data-enquiry-type") || selectedEnquiryType;
-        typeButtons.forEach(function (b) {
-          const active = b === btn;
-          b.className = active
-            ? "rounded-sm border px-3 py-2.5 text-xs font-medium text-left transition-colors border-[#006B4B] bg-[#006B4B] text-white"
-            : "rounded-sm border px-3 py-2.5 text-xs font-medium text-left transition-colors border-[#092F26]/20 bg-[#FAF8F1] text-[#092F26] hover:border-[#D5AD3F]";
+        type = btn.getAttribute("data-enquiry-type") || type;
+        typeBtns.forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
         });
       });
     });
 
-    contactForm.addEventListener("submit", function (e) {
+    ctForm.addEventListener("submit", function (e) {
       e.preventDefault();
       const name = (document.getElementById("ct-name") || {}).value || "";
       const phone = (document.getElementById("ct-phone") || {}).value || "";
       const loc = (document.getElementById("ct-loc") || {}).value || "";
       const msg = (document.getElementById("ct-msg") || {}).value || "";
-      const consent = contactForm.querySelector('input[type="checkbox"]');
+      const consent = ctForm.querySelector('input[type="checkbox"]');
 
-      function showErr(text) {
-        if (alertBox) {
-          alertBox.textContent = text;
-          alertBox.hidden = false;
+      function fail(text) {
+        if (errBox) {
+          errBox.textContent = text;
+          errBox.hidden = false;
         }
       }
+      if (!name.trim()) return fail("Please enter your full name.");
+      if (!phone.trim()) return fail("Please enter your WhatsApp or phone number.");
+      if (!loc.trim()) return fail("Please enter your city and country.");
+      if (!msg.trim()) return fail("Please enter your enquiry message.");
+      if (consent && !consent.checked)
+        return fail("Please confirm consent to send via WhatsApp.");
+      if (errBox) errBox.hidden = true;
 
-      if (!name.trim()) return showErr("Please enter your name.");
-      if (!phone.trim()) return showErr("Please enter your WhatsApp or contact number.");
-      if (!loc.trim()) return showErr("Please enter your city and country.");
-      if (!msg.trim()) return showErr("Please enter your enquiry message.");
-      if (consent && !consent.checked) {
-        return showErr("Please confirm consent to send this enquiry via WhatsApp.");
-      }
-
-      if (alertBox) alertBox.hidden = true;
-
-      const formatted = [
-        "CONTACT ENQUIRY – " + selectedEnquiryType.toUpperCase() + " – JOSIYAR.IN®",
+      const text = [
+        "CONTACT ENQUIRY – " + type.toUpperCase() + " – JOSIYAR.IN®",
         "",
         "Name: " + name.trim(),
         "WhatsApp / Contact: " + phone.trim(),
@@ -1087,24 +864,18 @@
         "",
         "Message:",
         msg.trim(),
-        "",
-        "Source: josiyar.in® Contact Page",
       ].join("\n");
-
-      const href = buildWhatsAppUrl(formatted);
-      if (resultBox) {
-        resultBox.hidden = false;
-        const link = resultBox.querySelector("a");
-        if (link) link.href = href;
-        const copyBtn = resultBox.querySelector("button");
-        if (copyBtn) {
-          copyBtn.onclick = function () {
+      const href = buildWhatsAppUrl(text);
+      if (resBox) {
+        resBox.hidden = false;
+        const a = resBox.querySelector("a");
+        if (a) a.href = href;
+        const cb = resBox.querySelector("button");
+        if (cb) {
+          cb.onclick = function () {
             if (navigator.clipboard) {
-              navigator.clipboard.writeText(formatted).then(function () {
-                copyBtn.textContent = "Copied";
-                setTimeout(function () {
-                  copyBtn.textContent = "Copy Message";
-                }, 2000);
+              navigator.clipboard.writeText(text).then(function () {
+                cb.textContent = "Copied!";
               });
             }
           };
