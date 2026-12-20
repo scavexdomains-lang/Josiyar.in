@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+:root {
+  --emerald-primary: #079e69;
+  --emerald-deep: #006b4b;
+  --forest-deep: #092f26;
+  --forest-rich: #06211b;
+  --gold-primary: #d5ad3f;
+  --gold-champagne: #e7cb78;
+  --ivory: #faf8f1;
+  --soft-neutral: #f4f5f1;
+  --white: #ffffff;
+  --ink-dark: #0f241e;
+  --ink-muted: #465a53;
+}
+
+@theme inline {
+  --color-emerald-brand: var(--emerald-primary);
+  --color-emerald-deep: var(--emerald-deep);
+  --color-forest-deep: var(--forest-deep);
+  --color-forest-rich: var(--forest-rich);
+  --color-gold-brand: var(--gold-primary);
+  --color-gold-champagne: var(--gold-champagne);
+  --color-ivory: var(--ivory);
+  --color-soft-neutral: var(--soft-neutral);
+  --color-ink-dark: var(--ink-dark);
+  --color-ink-muted: var(--ink-muted);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--ivory);
+  color: var(--ink-dark);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible high-contrast focus ring */
+:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 3px;
+}
+
+/* Modern Web Guidance: Smooth accessible <details> accordion animation */
+details.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.faq-item::details-content {
+    transition: block-size 0.32s ease-in-out, content-visibility 0.32s allow-discrete;
+  }
+}
+
+/* Modern Web Guidance: Validate input only after user interaction (:user-invalid) */
+.form-field-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-field-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #b91c1c;
+  background-color: #fef2f2;
+}
+
+.form-field-input:is(:user-invalid, .user-invalid-fallback) + .field-error-msg {
+  display: flex;
+}
+
+.form-field-input:user-valid {
+  border-color: var(--emerald-deep);
+}
+
+/* Subtle gold hairline divider */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(213, 173, 63, 0.55) 20%,
+    rgba(213, 173, 63, 0.85) 50%,
+    rgba(213, 173, 63, 0.55) 80%,
+    transparent 100%
+  );
+}
+
+/* Subtle celestial orbit keyframes */
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slow-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: slow-spin 72s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: slow-spin-reverse 54s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit-slow,
+  .animate-orbit-reverse {
+    animation: none !important;
+  }
+}
+
+/* Visually hidden accessible helper */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
