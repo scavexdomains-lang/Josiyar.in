@@ -28,9 +28,9 @@
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
-  --font-display: "Orbitron", "Syncopate", system-ui, sans-serif;
-  --font-wide: "Michroma", "Orbitron", system-ui, sans-serif;
-  --font-body: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-wide: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 /* Base Reset & Safety */
@@ -743,10 +743,10 @@ a {
 .lux-heading {
   margin: 0.95rem 0 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.4rem, 2.9vw, 2.25rem);
-  line-height: 1.24;
-  letter-spacing: 0.025em;
+  font-weight: 600;
+  font-size: clamp(1.55rem, 3.1vw, 2.55rem);
+  line-height: 1.2;
+  letter-spacing: 0.03em;
   color: var(--forest);
   overflow-wrap: break-word;
 }
@@ -814,10 +814,10 @@ a {
 .hero-title {
   margin: 1rem 0 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.75rem, 3.8vw, 3rem);
-  line-height: 1.22;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  font-size: clamp(1.95rem, 4.2vw, 3.35rem);
+  line-height: 1.16;
+  letter-spacing: 0.025em;
   color: var(--forest);
 }
 
