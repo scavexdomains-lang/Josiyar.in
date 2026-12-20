@@ -158,7 +158,7 @@
       publishedDate: "2026-11-18",
       featured: true,
       excerpt:
-        "An introduction to how josiyar.in® views the traditional symbolism of Venus as Guru of Kaliyuga and Rahu as King of Kaliyuga within personal consultations.",
+        "How Senthilbalaji.P frames Venus as Guru of Kaliyuga and Rahu as King of Kaliyuga to help seekers balance ambition, harmony, and prosperity.",
       image: "/images/editorial/planetary-philosophy.jpg",
       imageAlt:
         "Sculpted gold orbital rings cradling luminous pearl-gold and obsidian-emerald spheres",
@@ -177,15 +177,15 @@
     },
     {
       slug: "siddhar-bogar-heritage-and-palani-tradition",
-      title: "Siddhar Bogar Heritage and the Spiritual Lineage of josiyar.in®",
+      title: "Siddhar Bogar, Navapashana & the Sanjeevi Mantra Lineage",
       category: "Siddhar Bogar",
       readingTime: "6 min read",
       publishedDate: "2026-11-02",
       excerpt:
-        "Exploring the reverence for Siddhar Bogar, the sacred heritage of Palani Murugan, and the distinction between spiritual tradition and historical verification.",
-      image: "/images/editorial/siddhar-lineage.jpg",
+        "Exploring the sacred lineage of Siddhar Bogar, the 64,000-herb Palani Murugan Navapashana tradition, and reverence for Sukrachariyar.",
+      image: "/images/editorial/siddhar-herbal.jpg",
       imageAlt:
-        "Carved South Indian granite temple mandapam colonnade at golden dawn",
+        "Carved bronze ritual vessel, sandalwood, turmeric, and dried botanicals on stone",
     },
     {
       slug: "vedic-numerology-names-and-numbers",
