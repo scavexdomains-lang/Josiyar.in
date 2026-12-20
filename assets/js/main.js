@@ -121,8 +121,30 @@
   }
 
   /* =========================================================================
-     4. SUBTLE SCROLL REVEAL (RESPECTING REDUCED MOTION)
+     4. SUBTLE SCROLL REVEAL & INTERACTIVE PILLAR TABS
   ========================================================================= */
+  const pillarTabHost = document.querySelector("[data-pillar-tabs]");
+  if (pillarTabHost) {
+    const pTabs = pillarTabHost.querySelectorAll("[data-pillar-tab]");
+    const pPanels = pillarTabHost.querySelectorAll("[data-pillar-panel]");
+    pTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const idx = tab.getAttribute("data-pillar-tab");
+        pTabs.forEach(function (t) {
+          const active = t === tab;
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.className = active
+            ? "px-6 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all bg-white text-[#006B4B] border-b-2 border-[#079E69]"
+            : "px-6 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all text-[#465A53] hover:text-[#092F26]";
+        });
+        pPanels.forEach(function (panel) {
+          const show = panel.getAttribute("data-pillar-panel") === idx;
+          panel.hidden = !show;
+        });
+      });
+    });
+  }
+
   const prefersReducedMotion =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -138,11 +160,15 @@
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     revealEls.forEach(function (el) {
       el.classList.add("reveal-pending");
       observer.observe(el);
+    });
+  } else {
+    document.querySelectorAll("[data-reveal]").forEach(function (el) {
+      el.classList.add("is-revealed");
     });
   }
 
@@ -287,10 +313,10 @@
         btn.setAttribute("aria-selected", isSelected ? "true" : "false");
         if (isSelected) {
           btn.className =
-            "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#092F26] text-[#E7CB78] border border-[#D5AD3F]";
+            "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#079E69] text-white shadow-sm";
         } else {
           btn.className =
-            "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#FFFFFF] text-[#465A53] border border-[#092F26]/15 hover:border-[#D5AD3F] hover:text-[#092F26]";
+            "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-white text-[#465A53] border border-[#092F26]/12 hover:border-[#D5AD3F] hover:text-[#092F26]";
         }
       });
     }
@@ -312,7 +338,7 @@
         cardsGrid.innerHTML = items
           .map(function (article) {
             return (
-              '<article class="group flex flex-col justify-between rounded-sm bg-[#FFFFFF] border border-[#092F26]/12 hover:border-[#D5AD3F]/60 p-5 sm:p-6 transition-all shadow-[0_6px_24px_rgba(9,47,38,0.04)]">' +
+              '<article class="card-elevated group flex flex-col justify-between rounded-2xl bg-white border border-[#092F26]/10 hover:border-[#D5AD3F] p-5 sm:p-6">' +
               "<div>" +
               '<div class="flex items-center justify-between gap-2 text-[11px] text-[#465A53]">' +
               '<span class="font-semibold uppercase tracking-[0.12em] text-[#006B4B]">' +
@@ -396,7 +422,7 @@
       gridWrap.innerHTML = list
         .map(function (article) {
           return (
-            '<article class="group rounded-sm bg-white border border-[#092F26]/12 hover:border-[#D5AD3F] overflow-hidden shadow-sm flex flex-col justify-between transition-all">' +
+            '<article class="card-elevated group rounded-2xl bg-white border border-[#092F26]/10 hover:border-[#D5AD3F] overflow-hidden flex flex-col justify-between">' +
             "<div>" +
             '<div class="relative aspect-[16/10] overflow-hidden">' +
             '<img src="' +
@@ -446,7 +472,7 @@
           const isSelected = btn === tab;
           btn.setAttribute("aria-selected", isSelected ? "true" : "false");
           btn.className = isSelected
-            ? "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#092F26] text-[#E7CB78] border border-[#D5AD3F]"
+            ? "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#079E69] text-white shadow-sm"
             : "rounded-full px-3.5 py-2 text-xs font-medium transition-colors min-h-[38px] bg-[#FAF8F1] text-[#465A53] border border-[#092F26]/12 hover:border-[#D5AD3F] hover:text-[#092F26]";
         });
         renderArchive();
@@ -628,16 +654,16 @@
         const isCurrent = sId === currentStep;
         const isDone = sId < currentStep;
         const badgeCls = isCurrent
-          ? "bg-[#D5AD3F] text-[#092F26]"
+          ? "bg-[#079E69] text-white shadow-sm"
           : isDone
-          ? "bg-[#079E69] text-white"
-          : "bg-[#FAF8F1]/10 text-[#FAF8F1]/60 border border-[#FAF8F1]/20";
+          ? "bg-[#006B4B] text-white"
+          : "bg-white text-[#465A53] border border-[#092F26]/15";
         const textCls = isCurrent
-          ? "text-[#E7CB78] font-semibold"
+          ? "text-[#006B4B] font-semibold"
           : isDone
-          ? "text-[#FAF8F1]/85"
-          : "text-[#FAF8F1]/50";
-        const lineCls = isDone ? "bg-[#079E69]" : "bg-[#FAF8F1]/20";
+          ? "text-[#092F26]"
+          : "text-[#465A53]";
+        const lineCls = isDone ? "bg-[#079E69]" : "bg-[#092F26]/10";
 
         return (
           '<li ' +
@@ -897,18 +923,18 @@
 
       const nextOrSubmitBtn =
         currentStep < 5
-          ? '<button type="button" id="bk-next" class="inline-flex items-center justify-center gap-2 rounded-sm bg-[#006B4B] hover:bg-[#092F26] text-white px-6 py-3 min-h-[48px] text-xs font-semibold uppercase tracking-[0.14em]">Continue to Step 0' +
+          ? '<button type="button" id="bk-next" class="btn-shine inline-flex items-center justify-center gap-2 rounded-full bg-[#079E69] hover:bg-[#006B4B] text-white px-7 py-3 min-h-[48px] text-xs font-semibold uppercase tracking-[0.14em] shadow-sm">Continue to Step 0' +
             (currentStep + 1) +
             " &rarr;</button>"
-          : '<button type="submit" class="inline-flex items-center justify-center gap-2.5 rounded-sm bg-[#006B4B] hover:bg-[#092F26] text-white border border-[#D5AD3F] px-7 py-3.5 min-h-[50px] text-xs font-semibold uppercase tracking-[0.16em] shadow-md">Confirm Booking</button>';
+          : '<button type="submit" class="btn-shine inline-flex items-center justify-center gap-2.5 rounded-full bg-[#079E69] hover:bg-[#006B4B] text-white px-8 py-3.5 min-h-[50px] text-xs font-semibold uppercase tracking-[0.16em] shadow-md">Confirm Booking</button>';
 
       bookingHost.innerHTML =
-        '<div class="rounded-md bg-[#FFFFFF] border border-[#D5AD3F]/40 shadow-[0_24px_60px_rgba(9,47,38,0.08)] overflow-hidden">' +
-        '<nav aria-label="Booking Progress" class="bg-[#092F26] px-4 sm:px-8 py-5 border-b border-[#D5AD3F]/35">' +
+        '<div class="rounded-2xl bg-[#FFFFFF] border border-[#D5AD3F]/45 shadow-[0_20px_56px_rgba(9,47,38,0.08)] overflow-hidden">' +
+        '<nav aria-label="Booking Progress" class="bg-gradient-to-r from-[#FAF8F1] to-[#F2F8F5] px-4 sm:px-8 py-5 border-b border-[#D5AD3F]/35">' +
         '<ol class="grid grid-cols-5 gap-2 sm:gap-4">' +
         progressHtml +
         "</ol>" +
-        '<p class="mt-3 text-xs text-[#E7CB78] md:hidden font-medium tracking-wide">Step ' +
+        '<p class="mt-3 text-xs text-[#006B4B] md:hidden font-semibold tracking-wide">Step ' +
         currentStep +
         " of 5 — " +
         STEP_TITLES[currentStep - 1] +
