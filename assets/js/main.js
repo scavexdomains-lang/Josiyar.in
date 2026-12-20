@@ -417,6 +417,13 @@
       "Love & Relationships",
       "Wealth & Property",
       "Health Astrology",
+      "Horoscope and Birth Chart Services",
+      "Health and Longevity Astrology",
+      "Education and Children Astrology",
+      "Financial and Property Astrology",
+      "Muhurtham and Auspicious Timing",
+      "Vedic Astrology Specialised Services",
+      "Dosha Analysis and Traditional Remedies",
       "Other Enquiry",
     ];
     const METHODS = [
